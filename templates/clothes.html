@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>مساعدات الملابس | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#3b0764;--band-b:#7c3aed">
+    <h1><i class="fas fa-tshirt"></i> مساعدات الملابس — {{ category }}</h1>
+    <a href="{{ url_for('beneficiaries') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> الفئات</a>
+  </div>
+
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-plus-circle"></i> تسجيل مساعدة ملابس جديدة</div>
+    <form method="POST">
+      <div class="fg">
+        <div class="fi"><label>المستفيد <span class="req">*</span></label>
+          <select name="beneficiary_id" required>
+            <option value="">— اختر —</option>
+            {% for b in beneficiaries %}<option value="{{ b.id }}">{{ b.name }} {{ b.surname }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fi"><label>نوع الملابس <span class="req">*</span></label>
+          <select name="clothes_type" required>
+            {% for ct in clothes_types %}<option value="{{ ct }}">{{ ct }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fi"><label>الشهر <span class="req">*</span></label>
+          <select name="month" required>{% for mv,mn in months %}<option value="{{ mv }}">{{ mn }}</option>{% endfor %}</select>
+        </div>
+        <div class="fi"><label>اليوم <span class="req">*</span></label><input type="number" name="day" min="1" max="31" required></div>
+        <div class="fi"><label>الكمية <span class="req">*</span></label><input type="number" name="amount" min="1" required></div>
+        <div class="fi"><label>الكمية الإجمالية</label><input type="number" name="total_amount" value="0"></div>
+        <div class="fi" style="justify-content:flex-end">
+          <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fas fa-save"></i> تسجيل</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="cs" onkeyup="filterTable('cb','cs')" placeholder="بحث..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> سجل الملابس الموزّعة</h3></div>
+    <div class="tcard-ct">
+      <table class="mtable" style="min-width:1000px">
+        <thead>
+          <tr>
+            <th style="min-width:180px">المستفيد</th>
+            {% for mv,mn in months %}<th style="text-align:center;min-width:70px">{{ mn }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody id="cb">
+          {% for b in beneficiaries %}
+          <tr data-row>
+            <td><strong>{{ b.name }} {{ b.surname }}</strong></td>
+            {% for mv,mn in months %}
+            <td style="padding:5px;text-align:center">
+              {% set items = clothes_dict.get(b.id|string, {}).get(mv, []) %}
+              {% if items %}
+                {% for item in items %}
+                <div style="background:var(--c-purple3);border-radius:6px;padding:4px 6px;margin-bottom:3px;font-size:11px">
+                  <div style="font-weight:700;color:var(--c-purple)">{{ item.clothes_type }}</div>
+                  <div style="color:var(--c-slate2)">{{ item.amount }} قطعة</div>
+                  <form method="POST" action="{{ url_for('delete_clothes') }}" style="margin:0">
+                    <input type="hidden" name="row_id" value="{{ item.id }}">
+                    <button type="submit" style="background:none;border:none;cursor:pointer;font-size:10px;color:var(--c-rose2)" onclick="return confirm('حذف؟')">✕</button>
+                  </form>
+                </div>
+                {% endfor %}
+              {% else %}
+                <span style="color:#e2e8f0;font-size:13px">—</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% else %}<tr><td colspan="14"><div class="empty-st"><i class="fas fa-tshirt"></i><p>لا يوجد مستفيدون</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr[data-row]').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':' none'});}
+</script>
+</body></html>

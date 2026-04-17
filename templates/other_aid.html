@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>مساعدات أخرى | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#1e293b;--band-b:#334155">
+    <h1><i class="fas fa-hand-holding-heart"></i> مساعدات أخرى</h1>
+    <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm"><i class="fas fa-home"></i> الرئيسية</a>
+  </div>
+
+  <div class="cards-4" style="margin-bottom:20px">
+    <div class="scard" style="--sc-c:var(--c-slate);--sc-bg:var(--c-slate3)">
+      <div class="scard-ico"><i class="fas fa-clipboard-list"></i></div>
+      <div><div class="scard-val">{{ history|length }}</div><div class="scard-lbl">إجمالي المساعدات</div></div>
+    </div>
+  </div>
+
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-plus-circle"></i> تسجيل مساعدة جديدة</div>
+    <form method="POST">
+      <div class="fg2">
+        <div class="fi"><label>المستفيد <span class="req">*</span></label>
+          <select name="beneficiary_id" required>
+            <option value="">— اختر —</option>
+            {% for b in beneficiaries %}<option value="{{ b.id }}">{{ b.name }} {{ b.surname }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fi"><label>نوع المساعدة <span class="req">*</span></label>
+          <select name="aid_type" required>
+            <option value="">— اختر —</option>
+           <optgroup label="🍎 التغذية والمناسبات">
+    <option value="لحوم ودواجن">لحوم ودواجن 🥩</option>
+    <option value="خضر وفواكه">خضر وفواكه 🍎</option>
+    <option value="إعانة عرس (لحوم/خضر)">إعانة عرس باللحوم والخضر 👰</option>
+    <option value="غذائية">مساعدات غذائية أخرى 🍎</option>
+    <option value="غذائية">حليب أطفال 🍼</option>
+
+    <!-- الإضافات الجديدة مع أيقونات -->
+    <option value="خضر وفواكه">خضر وفواكه 🥦🍅</option>
+    <option value="لحم الخروف أو البقر">لحم الخروف أو البقر 🐑🥩</option>
+    <option value="لحم الدجاج">لحم الدجاج 🍗</option>
+    <option value="لحم الديك الرومي">لحم الديك الرومي 🦃</option>
+    <option value="سمك">سمك 🐟</option>
+    <option value="عقيقة">عقيقة 🐐🎉</option>
+    <option value="نذر">نذر 🙏</option>
+</optgroup>
+
+
+                            <optgroup label="🏠 السكن والترميم">
+                                <option value="استئجار بيت">استئجار بيت لعائلة  🔑</option>
+                                <option value="تسديد فواتير">تسديد فواتير كهرباء وماء ⚡</option>
+                                <option value="ترميم وتهيئة">ترميم وتهيئة البيوت  🏗️</option>
+                                <option value="مواد بناء">مواد البناء  🧱</option>
+                                <option value="تأثيث وتجهيز">تأثيث وتجهيز 🛋️</option>
+                            </optgroup>
+
+                            <optgroup label="💼 العمل والتمكين">
+                               
+                                <option value="إيجاد عمل">إيجاد عمل  👔</option>
+                                <option value="فرصة تكوين">إيجاد فرصة تكوين  🛠️</option>
+                                <option value="إعانة زواج">إعانة الشاب على الزواج 💍</option>
+                                <option value="تدريب مهارات">دورات تدريب على مهارات  💡</option>
+                            </optgroup>
+
+                            <optgroup label="🎓 التعليم والدراسة">
+                                <option value="دروس تدعيمية">دروس تدعيمية  ✍️</option>
+                                <option value="حقائب مدرسية">حقائب مدرسية  🎒</option>
+                                <option value="أدوات مدرسية">أدوات مدرسية  📝</option>
+                                <option value="دعم وتوجيه">دعم وتوجيه  🤝</option>
+                            </optgroup>
+
+                            <optgroup label="🎉 النشاطات والمجتمع">
+    <option value="رحلات وخرجات">رحلات وخرجات  🚌</option>
+    <option value="تنشيط وحفلات">تنشيط وحفلات  🎉</option>
+    <option value="حملات إعلامية">حملات إعلامية  📢</option>
+
+    <!-- الإضافات الجديدة مع أيقونات -->
+    <option value="زيارات ميدانية">زيارات ميدانية 🌍</option>
+    <option value="زيارة المرضى">زيارة المرضى 🏥❤️</option>
+    <option value="زيارة المستشفى">زيارة المستشفى 🏩👩‍⚕️</option>
+</optgroup>
+
+          </select>
+        </div>
+        <div class="fi"><label>المبلغ (دج)</label><input type="number" name="amount" value="0"></div>
+        <div class="fi"><label>تاريخ المساعدة <span class="req">*</span></label><input type="date" name="aid_date" required></div>
+        <div class="fi" style="grid-column:1/-1"><label>ملاحظات</label><textarea name="notes" rows="2"></textarea></div>
+      </div>
+      <button type="submit" class="btn btn-dark btn-lg" style="margin-top:12px"><i class="fas fa-save"></i> تسجيل المساعدة</button>
+    </form>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="oas" onkeyup="filterTable('oab','oas')" placeholder="بحث..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> سجل المساعدات الأخرى</h3></div>
+    <div class="tcard-ct">
+      <table class="mtable">
+        <thead><tr><th>#</th><th>المستفيد</th><th>نوع المساعدة</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظات</th><th>حذف</th></tr></thead>
+        <tbody id="oab">
+          {% for h in history %}
+          <tr data-row>
+            <td style="color:var(--c-slate2);font-size:12px">{{ loop.index }}</td>
+            <td><strong>{{ h.name }} {{ h.surname }}</strong></td>
+            <td><span class="badge badge-slate">{{ h.aid_type }}</span></td>
+            <td>{% if h.amount %}<span class="badge badge-green">{{ h.amount }} دج</span>{% else %}<span style="color:var(--c-slate2)">—</span>{% endif %}</td>
+            <td style="font-size:13px">{{ h.aid_date }}</td>
+            <td style="font-size:12px;color:var(--c-slate2);max-width:180px">{{ h.notes or '—' }}</td>
+            <td><a href="{{ url_for('delete_other_aid', aid_id=h.id) }}" class="btn btn-rose btn-icon" onclick="return confirm('حذف؟')"><i class="fas fa-trash"></i></a></td>
+          </tr>
+          {% else %}<tr><td colspan="7"><div class="empty-st"><i class="fas fa-hand-holding-heart"></i><p>لا توجد مساعدات مسجّلة</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr[data-row]').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':' none'});}
+</script>
+</body></html>

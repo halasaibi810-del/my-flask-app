@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرعاية الطبية | الجمعية الخيرية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Cairo',sans-serif;direction:rtl;background:#0f172a;min-height:100vh;color:#e2e8f0;overflow-x:hidden}
+
+        /* animated bg */
+        .bg-anim{position:fixed;inset:0;z-index:0;overflow:hidden}
+        .bg-anim::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(6,182,212,0.12),transparent 70%);top:-100px;right:-100px;animation:pulse1 8s ease-in-out infinite}
+        .bg-anim::after{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(59,130,246,0.1),transparent 70%);bottom:-100px;left:-100px;animation:pulse1 10s ease-in-out infinite reverse}
+        @keyframes pulse1{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.3) rotate(180deg)}}
+
+        .page-wrap{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px}
+
+        .back-btn{position:fixed;top:24px;left:24px;z-index:100;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(12px);color:#94a3b8;text-decoration:none;padding:10px 20px;border-radius:50px;font-size:14px;font-weight:600;transition:.3s}
+        .back-btn:hover{background:rgba(6,182,212,0.2);color:#22d3ee;border-color:#22d3ee}
+
+        .hero{text-align:center;margin-bottom:60px}
+        .hero-icon{width:90px;height:90px;background:linear-gradient(135deg,#0284c7,#06b6d4);border-radius:28px;display:inline-flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:24px;box-shadow:0 20px 50px rgba(6,182,212,0.4);animation:float 4s ease-in-out infinite}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+        .hero h1{font-size:42px;font-weight:900;background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+        .hero p{color:#64748b;font-size:16px}
+
+        /* stat chips */
+        .stats-row{display:flex;gap:16px;justify-content:center;margin-bottom:60px;flex-wrap:wrap}
+        .stat-chip{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(12px);border-radius:20px;padding:20px 32px;text-align:center;min-width:150px;transition:.3s}
+        .stat-chip:hover{transform:translateY(-4px);border-color:rgba(6,182,212,0.4)}
+        .stat-chip .num{font-size:38px;font-weight:900;background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .stat-chip .lbl{font-size:13px;color:#64748b;margin-top:4px}
+
+        /* menu cards */
+        .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;width:100%;max-width:850px}
+        .nav-card{position:relative;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(16px);border-radius:28px;padding:50px 40px;text-decoration:none;color:inherit;text-align:center;transition:.4s;overflow:hidden;display:block}
+        .nav-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--c1),var(--c2));opacity:0;transition:.4s}
+        .nav-card:hover{transform:translateY(-12px);box-shadow:0 40px 80px rgba(0,0,0,0.4)}
+        .nav-card:hover::before{opacity:0.08}
+        .nav-card:hover{border-color:var(--c1)}
+
+        .card-inventory{--c1:#0284c7;--c2:#06b6d4}
+        .card-medical{--c1:#7c3aed;--c2:#8b5cf6}
+
+        .card-icon-wrap{width:80px;height:80px;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:24px;transition:.4s}
+        .card-inventory .card-icon-wrap{background:linear-gradient(135deg,rgba(2,132,199,0.2),rgba(6,182,212,0.2));color:#38bdf8}
+        .card-medical   .card-icon-wrap{background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(139,92,246,0.2));color:#a78bfa}
+        .nav-card:hover .card-icon-wrap{transform:scale(1.15) rotate(-5deg)}
+
+        .card-title{font-size:24px;font-weight:800;color:#f1f5f9;margin-bottom:12px}
+        .card-desc{font-size:14px;color:#64748b;line-height:1.8}
+
+        .card-arrow{position:absolute;bottom:24px;left:24px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;opacity:0;transition:.3s}
+        .card-inventory .card-arrow{background:#0284c7;color:white}
+        .card-medical   .card-arrow{background:#7c3aed;color:white}
+        .nav-card:hover .card-arrow{opacity:1;transform:translateX(-4px)}
+    </style>
+</head>
+<body>
+<div class="bg-anim"></div>
+
+<a href="/" class="back-btn"><i class="fas fa-arrow-right"></i> الرئيسية</a>
+
+<div class="page-wrap">
+    <div class="hero">
+        <div class="hero-icon">🏥</div>
+        <h1>الرعاية الطبية</h1>
+        <p>نظام متكامل لإدارة المساعدات والمعدات الطبية</p>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-chip">
+            <div class="num">{{ inventory|length }}</div>
+            <div class="lbl">معدة في المخزن</div>
+        </div>
+        <div class="stat-chip">
+            <div class="num">{{ loans|length }}</div>
+            <div class="lbl">إعارة نشطة</div>
+        </div>
+        <div class="stat-chip">
+            <div class="num">{{ inventory|selectattr('is_available','equalto',1)|list|length }}</div>
+            <div class="lbl">متوفر حالياً</div>
+        </div>
+    </div>
+
+    <div class="cards-grid">
+        <a href="/inventory" class="nav-card card-inventory">
+            <div class="card-icon-wrap"><i class="fas fa-boxes-stacked"></i></div>
+            <div class="card-title">مخزن الأدوات</div>
+            <div class="card-desc">إدارة المعدات الطبية المتوفرة: الكراسي المتحركة، الأسرّة، الأجهزة، وتتبع حالة كل منها.</div>
+            <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+        </a>
+        <a href="/medical" class="nav-card card-medical">
+            <div class="card-icon-wrap"><i class="fas fa-clipboard-list"></i></div>
+            <div class="card-title">سجل الإعارات</div>
+            <div class="card-desc">تسجيل عمليات الإعارة الطبية، متابعة المستفيدين وتواريخ الإرجاع المتوقعة.</div>
+            <div class="card-arrow"><i class="fas fa-arrow-left"></i></div>
+        </a>
+    </div>
+</div>
+</body>
+</html>

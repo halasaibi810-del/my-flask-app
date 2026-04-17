@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>مساعدات الأثاث | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#431407;--band-b:#c2410c">
+    <h1><i class="fas fa-couch"></i> مساعدات الأثاث — {{ category }}</h1>
+    <a href="{{ url_for('beneficiaries') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> الفئات</a>
+  </div>
+
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-plus-circle"></i> تسجيل قطعة أثاث جديدة</div>
+    <form method="POST">
+      <div class="fg">
+        <div class="fi"><label>المستفيد <span class="req">*</span></label>
+          <select name="beneficiary_id" required>
+            <option value="">— اختر —</option>
+            {% for b in beneficiaries %}<option value="{{ b.id }}">{{ b.name }} {{ b.surname }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fi"><label>نوع الأثاث <span class="req">*</span></label><select name="furniture_type";>
+   <option value="" disabled selected  >  أثاث </option>
+        
+        <option value="أفرشة وأغطية (كنابي/زربية)">أفرشة وأغطية (كنابي/زربية)</option>
+        <option value="مطالت (بونج)">مطالت (بونج)</option>
+        <option value="وسادات ومستلزمات نوم">وسادات ومستلزمات نوم</option>
+        
+        <option value="مدافئ (شوفاج)">مدافئ (شوفاج)</option>
+        <option value="ثلاجات">ثلاجات</option>
+        <option value="آلات غسيل">آلات غسيل</option>
+        <option value="طباخات (كويزينيير/طابونة)">طباخات (كويزينيير/طابونة)</option>
+        <option value="أجهزة كهرومنزلية صغيرة">أجهزة كهرومنزلية صغيرة</option>
+        
+        <option value="أواني منزلية (طقم كامل)">أواني منزلية (طقم كامل)</option>
+        <option value="أواني طبخ منفردة">أواني طبخ منفردة</option>
+        
+        <option value="خزائن ملابس">خزائن ملابس</option>
+        <option value="خزائن مطبخ">خزائن مطبخ</option>
+        <option value="طاولات وكراسي">طاولات وكراسي</option>
+        <option value="أسرة (بليي/سرير خشبي)">أسرة (بليي/سرير خشبي)</option>
+        
+        <option value="حقائب وأمتعة">حقائب وأمتعة</option>
+        <option value="ستائر ومفروشات ديكور">ستائر ومفروشات ديكور</option>
+        <option value="تجهيزات إلكترونية (تلفاز/رسيفر)">تجهيزات إلكترونية (تلفاز/رسيفر)</option>
+        <option value="أخرى">أخرى</option>
+</select></div>
+        <div class="fi"><label>الشهر <span class="req">*</span></label>
+          <select name="month" required>{% for mv,mn in months %}<option value="{{ mv }}">{{ mn }}</option>{% endfor %}</select>
+        </div>
+        <div class="fi"><label>اليوم</label><input type="number" name="day" min="1" max="31"></div>
+        <div class="fi"><label>الحالة <span class="req">*</span></label>
+          <select name="condition" required><option value="جديد">جديد</option><option value="قديم">قديم</option></select>
+        </div>
+        <div class="fi"><label>القيمة (دج)</label><input type="number" name="amount" value="0"></div>
+        <div class="fi" style="justify-content:flex-end">
+          <button type="submit" class="btn btn-amber btn-block btn-lg"><i class="fas fa-save"></i> تسجيل</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="fus" onkeyup="filterTable('fub','fus')" placeholder="بحث..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> سجل الأثاث</h3></div>
+    <div class="tcard-ct">
+      <table class="mtable" style="min-width:1000px">
+        <thead>
+          <tr>
+            <th style="min-width:180px">المستفيد</th>
+            {% for mv,mn in months %}<th style="text-align:center;min-width:70px">{{ mn }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody id="fub">
+          {% for b in beneficiaries %}
+          <tr data-row>
+            <td><strong>{{ b.name }} {{ b.surname }}</strong></td>
+            {% for mv,mn in months %}
+            <td style="padding:5px;text-align:center">
+              {% set items = furniture_dict.get(b.id, {}).get(mv, []) %}
+              {% if items %}
+                {% for item in items %}
+                <div style="background:var(--c-amber3);border-radius:6px;padding:4px 6px;margin-bottom:3px;font-size:11px">
+                  <div style="font-weight:700; font-size:16px;">{{ item.furniture_type }}</div>
+                  <div style=" font-size:16px;">{{ item.condition }}</div>
+                  <form method="POST" action="{{ url_for('delete_furniture') }}" style="margin:0">
+                    <input type="hidden" name="row_id" value="{{ item.id }}">
+                    <button type="submit" style="background:none;border:none;cursor:pointer;font-size:10px;color:var(--c-rose2)" onclick="return confirm('حذف؟')">✕</button>
+                  </form>
+                </div>
+                {% endfor %}
+              {% else %}
+                <span style="color:#e2e8f0;font-size:17px">—</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% else %}<tr><td colspan="14"><div class="empty-st"><i class="fas fa-couch"></i><p>لا يوجد مستفيدون</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr[data-row]').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':' none'});}
+</script>
+</body></html>

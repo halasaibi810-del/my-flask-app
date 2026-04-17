@@ -1,0 +1,177 @@
+/* ================== BODY ================== */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    direction: rtl;
+    background-color: #f4f6f8;
+    padding: 20px;
+    margin: 0;
+}
+
+/* ================== HEADINGS ================== */
+
+h2, h3 {
+    text-align: center;
+    color: #2c3e50;          /* لون داكن أنيق */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-weight: 900;         /* عريض */
+    text-transform: uppercase; /* حروف كبيرة */
+    letter-spacing: 2px;      /* مسافة بين الحروف */
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.1); /* ظل خفيف */
+    transition: all 0.3s ease; /* حركة سلسة */
+}
+
+/* تأثير عند المرور على العنوان */
+h2:hover, h3:hover {
+    color: #007bff;            /* يتغير اللون عند المرور */
+    text-shadow: 4px 4px 10px rgba(0,123,255,0.3); /* ظل أوسع */
+    transform: scale(1.05);     /* تكبير خفيف */
+}
+
+/* حجم أكبر حسب العنوان */
+h2 {
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+h3 {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+/* ================== FORM ================== */
+form {
+    max-width: 900px;
+    margin: auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* ================== LABEL & INPUT ================== */
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+    color: #555;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    transition: all 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0,123,255,0.3);
+    outline: none;
+}
+
+/* ================== BUTTON ================== */
+button {
+    padding: 12px 25px;
+    margin-top: 20px;
+    cursor: pointer;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+button:hover {
+    background-color: #218838;
+    transform: scale(1.05);
+}
+
+/* ================== CHILD & FILE SECTIONS ================== */
+.child, .file {
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+    background-color: #f1f1f1;
+    position: relative;
+}
+
+/* أيقونات لكل قسم */
+.child::before {
+    content: "\f007";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    position: absolute;
+    top: -15px;
+    right: 15px;
+    font-size: 28px;
+    color: #007bff;
+}
+
+.file::before {
+    content: "\f15c";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    position: absolute;
+    top: -15px;
+    right: 15px;
+    font-size: 28px;
+    color: #ffc107;
+}
+
+/* ================== SUCCESS MESSAGE ================== */
+.success-msg {
+    color: #28a745;
+    text-align: center;
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+/* ================== HOME BUTTON LEFT ================== */
+/* ================== HOME BUTTON FIXED LEFT ================== */
+.home-btn {
+    display: flex;                  /* أيقونة + نص */
+    align-items: center;            /* محاذاة عمودية */
+    gap: 10px;                      /* مسافة بين الأيقونة والنص */
+    position: fixed;                /* يبقى ثابت أثناء التمرير */
+    top: 20px;                      /* مسافة من الأعلى */
+    left: 20px;                     /* على اليسار دائمًا */
+    padding: 18px 30px;             /* حجم أكبر */
+    background: linear-gradient(135deg, #28a745, #20c997); /* gradient جذاب */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2); /* ظل للعمق */
+    z-index: 9999;                  /* يبقى فوق كل العناصر */
+}
+
+/* تأثير عند المرور على الزر */
+.home-btn:hover {
+    background: linear-gradient(135deg, #218838, #1ca57a);
+    transform: scale(1.1) rotate(-2deg);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* أيقونة قبل النص */
+.home-btn i {
+    font-size: 24px;
+    vertical-align: middle;
+    animation: icon-bounce 1s infinite; /* حركة للأيقونة */
+}
+
+/* حركة بسيطة للأيقونة */
+@keyframes icon-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}

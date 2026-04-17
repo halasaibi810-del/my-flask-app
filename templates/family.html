@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>الأسر المنتجة | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#0f4c25;--band-b:#166534">
+    <h1><i class="fas fa-house-user"></i> المشاريع والأسر المنتجة</h1>
+    <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm"><i class="fas fa-home"></i> الرئيسية</a>
+  </div>
+
+  <div class="cards-4" style="margin-bottom:20px">
+    <div class="scard" style="--sc-c:var(--c-green);--sc-bg:var(--c-green3)">
+      <div class="scard-ico"><i class="fas fa-project-diagram"></i></div>
+      <div><div class="scard-val">{{ projects|length }}</div><div class="scard-lbl">مشروع نشط</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-teal);--sc-bg:var(--c-teal3)">
+      <div class="scard-ico"><i class="fas fa-users"></i></div>
+      <div><div class="scard-val">{{ project_families_details|length }}</div><div class="scard-lbl">عائلة مستفيدة</div></div>
+    </div>
+  </div>
+
+  <div class="cards-2">
+    <!-- ADD PROJECT -->
+    <div class="fcard" style="margin-bottom:0">
+      <div class="fcard-title"><i class="fas fa-plus-circle"></i> إضافة مشروع جديد</div>
+      <form method="POST">
+        <div class="fi" style="margin-bottom:12px"><label>اسم المشروع <span class="req">*</span></label><input type="text" name="project_name" required></div>
+        <div class="fi" style="margin-bottom:12px"><label>نوع المشروع</label><input type="text" name="project_type"></div>
+        <div class="fi" style="margin-bottom:12px"><label>الميزانية (دج)</label><input type="number" name="budget" value="0"></div>
+        <div class="fi" style="margin-bottom:16px"><label>ملاحظات</label><textarea name="notes" rows="2"></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save"></i> حفظ المشروع</button>
+      </form>
+    </div>
+    <!-- ADD FAMILY -->
+    <div class="fcard" style="margin-bottom:0">
+      <div class="fcard-title"><i class="fas fa-user-plus"></i> إضافة عائلة لمشروع</div>
+      <form method="POST">
+        <div class="fi" style="margin-bottom:12px"><label>المشروع <span class="req">*</span></label>
+          <select name="project_id" required>
+            {% for p in projects %}<option value="{{ p.id }}">{{ p.project_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fi" style="margin-bottom:12px"><label>اسم العائلة <span class="req">*</span></label><input type="text" name="beneficiary_full_name" required></div>
+        <div class="fi" style="margin-bottom:12px"><label>الهاتف</label><input type="text" name="phone"></div>
+        <div class="fi" style="margin-bottom:12px"><label>العنوان</label><input type="text" name="address"></div>
+        <div class="fi" style="margin-bottom:12px"><label>نوع النشاط</label><input type="text" name="activity_type"></div>
+        <div class="fi" style="margin-bottom:12px"><label>الميزانية المخصصة</label><input type="number" name="allocated_budget" value="0"></div>
+        <div class="fi" style="margin-bottom:16px"><label>ملاحظات</label><input type="text" name="f_notes"></div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save"></i> إضافة العائلة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROJECTS TABLE -->
+  <div class="sec-hd"><i class="fas fa-project-diagram"></i><h2>قائمة المشاريع</h2></div>
+  <div class="tcard">
+    <div class="tcard-ct">
+      <table class="mtable">
+        <thead><tr><th>#</th><th>اسم المشروع</th><th>النوع</th><th>الميزانية</th><th>الحالة</th><th>عدد العائلات</th></tr></thead>
+        <tbody>
+          {% for p in projects %}
+          <tr>
+            <td style="color:var(--c-slate2);font-size:12px">{{ loop.index }}</td>
+            <td><strong>{{ p.project_name }}</strong></td>
+            <td style="font-size:13px">{{ p.project_type or '—' }}</td>
+            <td><span class="badge badge-green">{{ p.budget or 0 }} دج</span></td>
+            <td><span class="badge badge-teal">{{ p.status }}</span></td>
+            <td style="font-weight:700">{{ p.family_count }}</td>
+          </tr>
+          {% else %}<tr><td colspan="6"><div class="empty-st"><i class="fas fa-project-diagram"></i><p>لا توجد مشاريع</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAMILIES TABLE -->
+  <div class="sec-hd"><i class="fas fa-users"></i><h2>قائمة العائلات المستفيدة</h2></div>
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="pfs" onkeyup="filterTable('pfb','pfs')" placeholder="بحث..."></div>
+  <div class="tcard">
+    <div class="tcard-ct">
+      <table class="mtable">
+        <thead><tr><th>#</th><th>العائلة</th><th>الهاتف</th><th>المشروع</th><th>النشاط</th><th>الميزانية</th><th>ملاحظات</th></tr></thead>
+        <tbody id="pfb">
+          {% for pf in project_families_details %}
+          <tr data-row>
+            <td style="color:var(--c-slate2);font-size:12px">{{ loop.index }}</td>
+            <td><strong>{{ pf.full_name }}</strong><div style="font-size:11px;color:var(--c-slate2)">{{ pf.address or '' }}</div></td>
+            <td style="font-size:12px;direction:ltr;text-align:right">{{ pf.phone or '—' }}</td>
+            <td><span class="badge badge-teal">{{ pf.project_name or '—' }}</span></td>
+            <td style="font-size:13px">{{ pf.activity_type or '—' }}</td>
+            <td><span class="badge badge-green">{{ pf.allocated_budget or 0 }} دج</span></td>
+            <td style="font-size:12px;color:var(--c-slate2)">{{ pf.notes or '—' }}</td>
+          </tr>
+          {% else %}<tr><td colspan="7"><div class="empty-st"><i class="fas fa-users"></i><p>لا توجد عائلات</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr[data-row]').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':' none'});}
+</script>
+</body></html>

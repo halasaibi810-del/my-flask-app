@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الجمعية الخيرية — الرئيسية</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<nav class="sidebar">
+    <div class="logo-box">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="شعار الجمعية">
+        <span class="logo-text">الجمعية الخيرية</span>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}" class="active"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="{{ url_for('productive_families') }}"><i class="fas fa-house-user"></i><span>الأسر المنتجة</span></a>
+        <a href="{{ url_for('advanced_statistics') }}"><i class="fas fa-chart-bar"></i><span>الإحصائيات</span></a>
+        <a href="{{ url_for('seasonal_aid') }}"><i class="fas fa-moon"></i><span>المساعدات الموسمية</span></a>
+        <a href="{{ url_for('medical_aid') }}"><i class="fas fa-hospital"></i><span>الرعاية الصحية</span></a>
+        <a href="{{ url_for('other_aid') }}"><i class="fas fa-hand-holding-heart"></i><span>مساعدات أخرى</span></a>
+        <a href="{{ url_for('bride_aid') }}"><i class="fas fa-ring"></i><span>تجهيز العرائس</span></a>
+    </div>
+</nav>
+
+<div class="main-content">
+
+    <!-- TOP HEADER -->
+    <div class="top-header">
+        <div class="search-wrapper">
+            <form action="{{ url_for('search') }}" method="get">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="query" placeholder="ابحث عن مستفيد بالاسم أو اللقب..." required>
+                <button type="submit">بحث</button>
+            </form>
+        </div>
+        <div class="header-date">
+            <i class="fas fa-calendar-alt"></i>
+            <span id="today-date"></span>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="quick-actions">
+        <a href="{{ url_for('beneficiaries') }}" class="action-card blue">
+            <div class="action-icon"><i class="fas fa-users"></i></div>
+            <div class="action-info">
+                <span class="action-num" data-target="{{ total_beneficiaries }}">0</span>
+                <span class="action-label">إجمالي المستفيدين</span>
+            </div>
+        </a>
+        <a href="{{ url_for('add_beneficiary') }}" class="action-card green">
+            <div class="action-icon"><i class="fas fa-user-plus"></i></div>
+            <div class="action-info">
+                <span class="action-label-big">إضافة مستفيد جديد</span>
+                <span class="action-sub">انقر للإضافة</span>
+            </div>
+        </a>
+        <a href="{{ url_for('volunteers_main') }}" class="action-card orange">
+            <div class="action-icon"><i class="fas fa-hands-helping"></i></div>
+            <div class="action-info">
+                <span class="action-label-big">المتطوعون والمحسنون</span>
+                <span class="action-sub">إدارة الفريق</span>
+            </div>
+        </a>
+        <a href="{{ url_for('add_member_card') }}" class="action-card purple">
+            <div class="action-icon"><i class="fas fa-id-card"></i></div>
+            <div class="action-info">
+                <span class="action-label-big">بطاقات المحسنين</span>
+                <span class="action-sub">إدارة الدفعات</span>
+            </div>
+        </a>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="section-title"><i class="fas fa-layer-group"></i><h2>إحصائيات الفئات</h2></div>
+    <div class="categories-grid">
+        {% for c in categories %}
+        <div class="cat-card" onclick="location.href='{{ url_for('beneficiaries') }}'">
+            <div class="cat-icon"><i class="fas fa-users-between-lines"></i></div>
+            <div class="cat-count" data-target="{{ c.total }}">0</div>
+            <div class="cat-name">{{ c.category }}</div>
+            <div class="cat-bar"><div class="cat-bar-fill" data-width="{{ [c.total * 8, 100]|min }}%"></div></div>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد فئات بعد</p></div>
+        {% endfor %}
+    </div>
+
+    <!-- CHILDREN STATS HEADER -->
+    <div class="section-title"><i class="fas fa-child"></i><h2>إحصائيات الأطفال</h2></div>
+
+    <!-- CHILDREN SUMMARY CARDS (no chart) -->
+    <div class="children-summary">
+        <div class="child-stat-card total">
+            <div class="cs-icon"><i class="fas fa-children"></i></div>
+            <div class="cs-data">
+                <div class="cs-num" data-target="{{ total_children }}">0</div>
+                <div class="cs-label">إجمالي الأطفال</div>
+            </div>
+        </div>
+        <div class="child-stat-card male">
+            <div class="cs-icon"><i class="fas fa-mars"></i></div>
+            <div class="cs-data">
+                <div class="cs-num" data-target="{{ total_males }}">0</div>
+                <div class="cs-label">ذكور</div>
+            </div>
+            {% if total_children > 0 %}
+            <div class="cs-percent">{{ "%.0f"|format(total_males / total_children * 100) }}%</div>
+            {% endif %}
+        </div>
+        <div class="child-stat-card female">
+            <div class="cs-icon"><i class="fas fa-venus"></i></div>
+            <div class="cs-data">
+                <div class="cs-num" data-target="{{ total_females }}">0</div>
+                <div class="cs-label">إناث</div>
+            </div>
+            {% if total_children > 0 %}
+            <div class="cs-percent">{{ "%.0f"|format(total_females / total_children * 100) }}%</div>
+            {% endif %}
+        </div>
+        <!-- progress bar ذكور/إناث -->
+        {% if total_children > 0 %}
+        <div class="gender-bar-card">
+            <div class="gb-label">
+                <span class="male-color"><i class="fas fa-mars"></i> ذكور {{ "%.0f"|format(total_males/total_children*100) }}%</span>
+                <span class="female-color"><i class="fas fa-venus"></i> إناث {{ "%.0f"|format(total_females/total_children*100) }}%</span>
+            </div>
+            <div class="gb-bar">
+                <div class="gb-male" style="width:{{ "%.0f"|format(total_males/total_children*100) }}%"></div>
+                <div class="gb-female" style="width:{{ "%.0f"|format(total_females/total_children*100) }}%"></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- CHILDREN BY LEVEL TABLE -->
+    {% if children_by_level %}
+    <div class="children-table-card">
+        <h3><i class="fas fa-graduation-cap"></i> الأطفال حسب المرحلة التعليمية</h3>
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>المرحلة التعليمية</th>
+                    <th><i class="fas fa-mars male-color"></i> ذكور</th>
+                    <th><i class="fas fa-venus female-color"></i> إناث</th>
+                    <th>الإجمالي</th>
+                    <th>النسبة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lvl in children_by_level %}
+                <tr>
+                    <td><span class="level-badge">{{ lvl.level }}</span></td>
+                    <td class="male-color fw-bold">{{ lvl.males }}</td>
+                    <td class="female-color fw-bold">{{ lvl.females }}</td>
+                    <td class="fw-bold">{{ lvl.total }}</td>
+                    <td>
+                        {% if total_children > 0 %}
+                        <div class="mini-bar">
+                            <div class="mini-bar-fill" style="width:{{ (lvl.total/total_children*100)|int }}%"></div>
+                            <span>{{ "%.0f"|format(lvl.total/total_children*100) }}%</span>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td>الإجمالي</td>
+                    <td class="male-color">{{ total_males }}</td>
+                    <td class="female-color">{{ total_females }}</td>
+                    <td>{{ total_children }}</td>
+                    <td>100%</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- ============ قائمة الأطفال ============ -->
+    <div class="section-title" style="margin-top:40px">
+        <i class="fas fa-list-ul"></i>
+        <h2>قائمة الأطفال المسجلين</h2>
+        <span class="count-badge">{{ all_children|length }}</span>
+    </div>
+
+    <!-- فلتر وبحث -->
+    <div class="children-list-toolbar">
+        <div class="cl-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="childSearch" onkeyup="filterChildren()" placeholder="بحث بالاسم، اللقب، الوالد، المستوى...">
+        </div>
+        <div class="cl-filters">
+            <select id="levelFilter" onchange="filterChildren()">
+                <option value="">كل المراحل</option>
+                <option>تحضيري</option>
+                <option>ابتدائي</option>
+                <option>متوسط</option>
+                <option>ثانوي</option>
+                <option>جامعي</option>
+                <option>غير متمدرس</option>
+            </select>
+            <select id="genderFilter" onchange="filterChildren()">
+                <option value="">كل الجنس</option>
+                <option value="ذكر">ذكور</option>
+                <option value="أنثى">إناث</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="children-list-table">
+        <table class="children-full-table" id="childrenTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>اسم الطفل</th>
+                    <th>اللقب</th>
+                    <th>الجنس</th>
+                    <th>المرحلة الدراسية</th>
+                    <th>تاريخ الميلاد</th>
+                    <th>ولي الأمر</th>
+                    <th>هاتف الوالد</th>
+                    <th>الفئة</th>
+                    <th>ملاحظات</th>
+                </tr>
+            </thead>
+            <tbody id="childrenBody">
+                {% for ch in all_children %}
+                <tr data-search="{{ ch.name }} {{ ch.surname }} {{ ch.parent_name }} {{ ch.parent_surname }} {{ ch.level }} {{ ch.gender }}">
+                    <td style="color:#94a3b8;font-size:16px">{{ loop.index }}</td>
+                    <td class="fw-bold">{{ ch.name }}</td>
+                    <td>{{ ch.surname }}</td>
+                    <td>
+                        {% if ch.gender == 'ذكر' %}
+                        <span class="gender-pill male"><i class="fas fa-mars"></i> ذكر</span>
+                        {% elif ch.gender == 'أنثى' %}
+                        <span class="gender-pill female"><i class="fas fa-venus"></i> أنثى</span>
+                        {% else %}
+                        <span style="color:#94a3b8">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if ch.level %}
+                        <span class="level-badge">{{ ch.level }}</span>
+                        {% else %}<span style="color:#94a3b8">—</span>{% endif %}
+                    </td>
+                    <td style="font-size:16px;">{{ ch.birth_date or '—' }}</td>
+                    <td>
+                        <a href="/search?query={{ ch.parent_name }}" style="font-size:18px;text-decoration:none;font-weight:700">
+                            {{ ch.parent_name }} {{ ch.parent_surname }}
+                        </a>
+                    </td>
+                    <td style="font-size:16px;direction:ltr;text-align:right">{{ ch.parent_phone or '—' }}</td>
+                    <td><span class="cat-pill">{{ ch.category }}</span></td>
+                    <td style="font-size:16px;color:#64748b;max-width:120px">{{ ch.notes or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="10" style="text-align:center;padding:40px;color:#94a3b8">
+                    <i class="fas fa-child" style="font-size:32px;display:block;margin-bottom:10px;opacity:.3"></i>
+                    لا توجد بيانات أطفال — أضف أطفالاً عند تسجيل مستفيد جديد
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div><!-- end main-content -->
+
+<script>
+// تاريخ اليوم
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('ar-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// Counter animation
+function animateCounter(el) {
+    const target = parseInt(el.dataset.target); if(!target) return;
+    let current = 0; const step = Math.max(1, Math.ceil(target/60));
+    const timer = setInterval(()=>{ current=Math.min(current+step,target); el.textContent=current.toLocaleString('ar'); if(current>=target)clearInterval(timer); },20);
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+    document.querySelectorAll('[data-target]').forEach(el=>animateCounter(el));
+    document.querySelectorAll('.cat-bar-fill').forEach(el=>{ setTimeout(()=>{ el.style.width=el.dataset.width; },300); });
+});
+
+// فلترة الأطفال
+function filterChildren() {
+    const q    = document.getElementById('childSearch').value.toLowerCase();
+    const lvl  = document.getElementById('levelFilter').value;
+    const gend = document.getElementById('genderFilter').value;
+    document.querySelectorAll('#childrenBody tr[data-search]').forEach(row => {
+        const text   = row.dataset.search.toLowerCase();
+        const rowLvl = row.querySelector('td:nth-child(5)')?.textContent?.trim() || '';
+        const rowGnd = row.dataset.search.includes('ذكر') ? 'ذكر' : row.dataset.search.includes('أنثى') ? 'أنثى' : '';
+        const matchQ = !q   || text.includes(q);
+        const matchL = !lvl || rowLvl.includes(lvl);
+        const matchG = !gend|| rowGnd === gend;
+        row.style.display = (matchQ && matchL && matchG) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>المتطوعون | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#3b0764;--band-b:#6d28d9">
+    <h1><i class="fas fa-users-cog"></i> فريق المتطوعين</h1>
+    <div class="page-band-actions">
+      <a href="{{ url_for('volunteers_main') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> عودة</a>
+    </div>
+  </div>
+
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-plus-circle"></i> إضافة متطوع جديد</div>
+    <form method="POST">
+      <div class="fg">
+        <div class="fi"><label>الاسم الكامل <span class="req">*</span></label><input type="text" name="full_name" required></div>
+        <div class="fi"><label>الهاتف</label><input type="text" name="phone"></div>
+        <div class="fi"><label>العنوان</label><input type="text" name="address"></div>
+        <div class="fi"><label>المهمة</label><input type="text" name="task" placeholder="توزيع، فرز..."></div>
+        <div class="fi"><label>مستوى النشاط</label>
+          <select name="activity_level">
+            <option value="active">نشط جداً</option>
+            <option value="low">نشاط متوسط</option>
+            <option value="inactive">غير نشط</option>
+          </select>
+        </div>
+        <div class="fi" style="justify-content:flex-end">
+          <button type="submit" class="btn btn-primary btn-lg btn-block"><i class="fas fa-plus"></i> إضافة للفريق</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="vs" onkeyup="filterTable('vbody','vs')" placeholder="بحث باسم المتطوع أو مهمته..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header">
+      <h3><i class="fas fa-table"></i> قائمة المتطوعين</h3>
+      <span class="badge badge-purple">{{ volunteers|length }} متطوع</span>
+    </div>
+    <div class="tcard-ct">
+      <table class="mtable">
+        <thead><tr><th>#</th><th>المتطوع</th><th>الهاتف</th><th>العنوان</th><th>المهمة</th><th>الحالة</th><th>حذف</th></tr></thead>
+        <tbody id="vbody">
+          {% for v in volunteers %}
+          <tr>
+            <td style="color:var(--c-slate2);font-size:12px">{{ loop.index }}</td>
+            <td><div class="person-cell"><strong>{{ v.full_name }}</strong><small>#{{ v.id }}</small></div></td>
+            <td style="direction:ltr;text-align:right;font-size:13px">{{ v.phone or '—' }}</td>
+            <td style="font-size:13px">{{ v.address or '—' }}</td>
+            <td><span class="badge badge-purple">{{ v.task or '—' }}</span></td>
+            <td>
+              {% if v.activity_level == 'active' %}<span class="badge badge-green"><span class="dot dot-green"></span>نشط جداً</span>
+              {% elif v.activity_level == 'low' %}<span class="badge badge-amber"><span class="dot dot-amber"></span>متوسط</span>
+              {% else %}<span class="badge badge-rose"><span class="dot dot-rose"></span>غير نشط</span>{% endif %}
+            </td>
+            <td><a href="{{ url_for('delete_volunteer', v_id=v.id) }}" class="btn btn-rose btn-icon" onclick="return confirm('حذف {{ v.full_name }}؟')"><i class="fas fa-trash"></i></a></td>
+          </tr>
+          {% else %}<tr><td colspan="7"><div class="empty-st"><i class="fas fa-users"></i><p>لا يوجد متطوعون</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(tbodyId, inputId){
+  const q = document.getElementById(inputId).value.toLowerCase();
+  document.querySelectorAll('#'+tbodyId+' tr').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':' none'});
+}
+</script>
+</body></html>

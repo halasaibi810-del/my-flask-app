@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>مساعدات غذائية | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#78350f;--band-b:#d97706">
+    <h1><i class="fas fa-bread-slice"></i> المساعدات الغذائية — {{ category }}</h1>
+    <a href="{{ url_for('beneficiaries') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> الفئات</a>
+  </div>
+
+  {% set total_given = namespace(v=0) %}
+  {% for b in beneficiaries %}{% if food_dict.get(b.id) %}{% set total_given.v = total_given.v + food_dict[b.id]|length %}{% endif %}{% endfor %}
+
+  <div class="cards-4" style="margin-bottom:20px">
+    <div class="scard" style="--sc-c:var(--c-amber);--sc-bg:var(--c-amber3)">
+      <div class="scard-ico"><i class="fas fa-users"></i></div>
+      <div><div class="scard-val">{{ beneficiaries|length }}</div><div class="scard-lbl">عدد المستفيدين</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-green);--sc-bg:var(--c-green3)">
+      <div class="scard-ico"><i class="fas fa-check-circle"></i></div>
+      <div><div class="scard-val">{{ total_given.v }}</div><div class="scard-lbl">مساعدات مُسلَّمة</div></div>
+    </div>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="fs" onkeyup="filterTable('fb','fs')" placeholder="بحث باسم المستفيد..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> سجل المساعدات الغذائية</h3><span class="badge badge-amber">{{ current_month }} — الشهر الحالي</span></div>
+    <div class="tcard-ct">
+      <table class="mtable" style="min-width:1100px">
+        <thead>
+          <tr>
+            <th style="min-width:180px">المستفيد</th>
+            <th>الهاتف</th>
+            {% for m_val, m_name in months %}<th style="text-align:center;min-width:68px">{{ m_name }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody id="fb">
+          {% for b in beneficiaries %}
+          <tr data-row>
+            <td><div class="person-cell"><strong>{{ b.name }} {{ b.surname }}</strong></div></td>
+            <td style="font-size:23px;direction:ltr;text-align:right;">{{ b.phone or '—' }}</td>
+            {% for m_val, m_name in months %}
+            <td style="padding:6px;text-align:center">
+              {% if food_dict.get(b.id, {}).get(m_val) %}
+                <div style="background:var(--c-green3);border-radius:8px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:2px">
+                  <span style="font-size:19px;font-weight:700;">✓ {{ food_dict[b.id][m_val] }}</span>
+                  <form method="POST" action="{{ url_for('delete_food') }}" style="margin:0">
+                    <input type="hidden" name="beneficiary_id" value="{{ b.id }}">
+                    <input type="hidden" name="month" value="{{ m_val }}">
+                    <button type="submit" style="background:none;border:none;cursor:pointer;font-size:10px;color:var(--c-rose2)" onclick="return confirm('حذف؟')">✕</button>
+                  </form>
+                </div>
+              {% else %}
+                <form method="POST" style="margin:0">
+                  <input type="hidden" name="beneficiary_id" value="{{ b.id }}">
+                  <input type="hidden" name="month" value="{{ m_val }}">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+                    <input type="number" name="day" class="day-inp" placeholder="يوم" min="1" max="31" {% if m_val == current_month %}style="border-color:var(--c-amber)"{% endif %}>
+                    <button type="submit" class="cell-btn cell-btn-empty">منح</button>
+                  </div>
+                </form>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% else %}<tr><td colspan="14"><div class="empty-st"><i class="fas fa-bread-slice"></i><p>لا يوجد مستفيدون في هذه الفئة</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr[data-row]').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':' none'});}
+</script>
+</body></html>

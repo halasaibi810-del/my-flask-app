@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخزن الأدوات الطبية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Cairo',sans-serif;direction:rtl;background:#f0f9ff;min-height:100vh;color:#1e293b}
+
+        /* HEADER */
+        .top-bar{background:linear-gradient(135deg,#0c4a6e,#0284c7);padding:20px 40px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 24px rgba(2,132,199,0.3)}
+        .top-bar h1{color:white;font-size:24px;font-weight:800;display:flex;align-items:center;gap:10px}
+        .top-bar h1 i{color:#7dd3fc}
+        .nav-links{display:flex;gap:12px}
+        .nav-links a{display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:700;transition:.3s}
+        .btn-back{background:rgba(255,255,255,0.15);color:#e0f2fe;border:1px solid rgba(255,255,255,0.2)}
+        .btn-back:hover{background:rgba(255,255,255,0.25);color:white}
+        .btn-loans{background:white;color:#0284c7}
+        .btn-loans:hover{background:#e0f2fe;transform:translateY(-2px)}
+
+        /* STATS */
+        .stats-bar{display:flex;gap:16px;padding:20px 40px;background:white;border-bottom:1px solid #bae6fd;flex-wrap:wrap}
+        .sc{display:flex;align-items:center;gap:10px;padding:12px 20px;border-radius:14px;font-weight:700;font-size:14px}
+        .sc.total{background:#eff6ff;color:#1d4ed8}
+        .sc.avail{background:#f0fdf4;color:#15803d}
+        .sc.busy{background:#fff1f2;color:#be123c}
+        .sc .ico{font-size:22px}
+        .sc .val{font-size:24px;font-weight:900}
+
+        .main{padding:32px 40px}
+
+        /* FORM */
+        .form-card{background:white;border-radius:20px;padding:28px;margin-bottom:28px;box-shadow:0 4px 20px rgba(2,132,199,0.08);border:1px solid #bae6fd}
+        .form-card h3{font-size:18px;font-weight:800;color:#0c4a6e;margin-bottom:22px;display:flex;align-items:center;gap:8px}
+        .form-card h3 i{color:#0284c7}
+        .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:end}
+        .fg label{display:block;font-size:13px;font-weight:700;color:#475569;margin-bottom:6px}
+        .fg input,.fg select{width:100%;padding:11px 14px;border:2px solid #e0f2fe;border-radius:10px;font-family:'Cairo',sans-serif;font-size:14px;background:#f0f9ff;transition:.2s;box-sizing:border-box}
+        .fg input:focus,.fg select:focus{border-color:#0284c7;outline:none;background:white}
+        .btn-save{background:linear-gradient(135deg,#0c4a6e,#0284c7);color:white;border:none;padding:12px 28px;border-radius:12px;font-family:'Cairo',sans-serif;font-size:15px;font-weight:800;cursor:pointer;width:100%;transition:.3s}
+        .btn-save:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(2,132,199,0.4)}
+
+        /* SEARCH */
+        .search-row{position:relative;margin-bottom:20px}
+        .search-row i{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#7dd3fc;font-size:16px}
+        .search-row input{width:100%;padding:13px 44px 13px 16px;border:2px solid #bae6fd;border-radius:14px;font-family:'Cairo',sans-serif;font-size:15px;background:white;transition:.2s}
+        .search-row input:focus{border-color:#0284c7;outline:none}
+
+        /* CARDS GRID */
+        .items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+        .item-card{background:white;border-radius:18px;padding:20px;border:2px solid #e0f2fe;transition:.3s;position:relative;overflow:hidden}
+        .item-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(2,132,199,0.12);border-color:#7dd3fc}
+        .item-card.is-busy{border-color:#fecdd3;background:#fff8f8}
+        .item-card.is-busy:hover{border-color:#fca5a5;box-shadow:0 12px 32px rgba(220,38,38,0.08)}
+
+        .ic-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+        .ic-code{background:linear-gradient(135deg,#0284c7,#0ea5e9);color:white;padding:6px 14px;border-radius:10px;font-size:13px;font-weight:900;font-family:monospace;letter-spacing:1px}
+        .ic-code.busy{background:linear-gradient(135deg,#dc2626,#ef4444)}
+
+        .badge-avail{background:#dcfce7;color:#15803d;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;border:1px solid #bbf7d0}
+        .badge-busy{background:#fee2e2;color:#dc2626;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;border:1px solid #fca5a5}
+
+        .ic-name{font-size:16px;font-weight:800;color:#1e293b;margin-bottom:6px}
+        .ic-desc{font-size:13px;color:#64748b;margin-bottom:12px;min-height:32px}
+        .ic-date{font-size:12px;color:#94a3b8;display:flex;align-items:center;gap:5px}
+
+        .ic-actions{display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9}
+        .btn-hide{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700;transition:.3s}
+        .btn-hide:hover{background:#fee2e2;color:#dc2626;border-color:#fca5a5}
+
+        .empty-state{text-align:center;padding:60px;color:#94a3b8;grid-column:1/-1}
+        .empty-state i{font-size:52px;display:block;margin-bottom:16px;opacity:.3}
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <h1><i class="fas fa-boxes-stacked"></i> مخزن الأدوات الطبية</h1>
+    <div class="nav-links">
+        <a href="/medical_aid" class="btn-back"><i class="fas fa-arrow-right"></i> الرعاية الطبية</a>
+        <a href="/medical" class="btn-loans"><i class="fas fa-clipboard-list"></i> سجل الإعارات</a>
+    </div>
+</div>
+
+{% set avail = inventory|selectattr('is_available','equalto',1)|list %}
+{% set busy  = inventory|selectattr('is_available','equalto',0)|list %}
+
+<div class="stats-bar">
+    <div class="sc total"><i class="fas fa-cubes ico"></i><div><div class="val">{{ inventory|length }}</div>إجمالي المعدات</div></div>
+    <div class="sc avail"><i class="fas fa-check-circle ico"></i><div><div class="val">{{ avail|length }}</div>متوفر</div></div>
+    <div class="sc busy"><i class="fas fa-times-circle ico"></i><div><div class="val">{{ busy|length }}</div>في الإعارة</div></div>
+</div>
+
+<div class="main">
+    <!-- فورم الإضافة -->
+    <div class="form-card">
+        <h3><i class="fas fa-plus-circle"></i> إضافة معدة جديدة للمخزن</h3>
+        <form action="/add_inventory" method="POST">
+            <div class="form-grid">
+                <div class="fg">
+                    <label>كود المعدة <span style="color:red">*</span></label>
+                    <input type="text" name="code" placeholder="مثال: W-10" required>
+                </div>
+                <div class="fg">
+                    <label>نوع الأداة / الخدمة <span style="color:red">*</span></label>
+                    <select name="item_name" required>
+                        <option value="" disabled selected>اختر نوع العتاد...</option>
+                        <optgroup label="توجيه وخدمات طبية">
+                            <option>توجيه ودعم وإرشاد</option>
+                            <option>موعد لدى طبيب</option>
+                            <option>علبة-أدوية</option>
+                            <option>مستفيد- أدوية</option>
+                            <option>تحاليل مخبرية</option>
+                            <option>أشعة SCANER</option>
+                            <option>أشعة IRM</option>
+                            <option>أشعة أخرى</option>
+                            <option>عملية جراحية</option>
+                        </optgroup>
+                        <optgroup label="أجهزة ومعدات طبية">
+                            <option>كراسي متحركة</option>
+                            <option>كرسي مرحاض</option>
+                            <option>فراش صحي</option>
+                            <option>السرير الصحي</option>
+                            <option>عكازات</option>
+                            <option>نظارات طبية</option>
+                            <option>ضمادات خاصة</option>
+                            <option>حفاظات للبالغين</option>
+                            <option>حفاظات للصغار</option>
+                            <option>مستفيد / حليب أطفال</option>
+                            <option>جهاز التنفس</option>
+                            <option>سماعات أذن</option>
+                            <option>حذاء طبي</option>
+                            <option>عجائن بدون غلوتين</option>
+                            <option>أجهزة أخرى</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label>تاريخ الاستلام</label>
+                    <input type="date" name="purchase_date">
+                </div>
+                <div class="fg">
+                    <label>وصف الحالة</label>
+                    <input type="text" name="description" placeholder="شرح مختصر...">
+                </div>
+                <div class="fg">
+                    <button type="submit" class="btn-save"><i class="fas fa-save"></i> حفظ المعدة</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- بحث -->
+    <div class="search-row">
+        <i class="fas fa-search"></i>
+        <input type="text" id="invSearch" onkeyup="filterItems()" placeholder="بحث بالكود، النوع، أو الوصف...">
+    </div>
+
+    <!-- بطاقات المعدات -->
+    <div class="items-grid" id="itemsGrid">
+        {% for item in inventory %}
+        <div class="item-card {{ 'is-busy' if item.is_available == 0 else '' }}" data-text="{{ item.code }} {{ item.item_name }} {{ item.description }}">
+            <div class="ic-top">
+                <span class="ic-code {{ 'busy' if item.is_available == 0 else '' }}">{{ item.code }}</span>
+                {% if item.is_available == 1 %}
+                    <span class="badge-avail"><i class="fas fa-check-circle"></i> متوفر</span>
+                {% else %}
+                    <span class="badge-busy"><i class="fas fa-times-circle"></i> في الإعارة</span>
+                {% endif %}
+            </div>
+            <div class="ic-name">{{ item.item_name }}</div>
+            <div class="ic-desc">{{ item.description or 'لا يوجد وصف' }}</div>
+            <div class="ic-date">
+                <i class="fas fa-calendar-alt"></i>
+                {{ item.purchase_date or 'تاريخ غير محدد' }}
+            </div>
+            <div class="ic-actions">
+                <a href="/delete_item/{{ item.id }}" class="btn-hide"
+                   onclick="return confirm('سيتم إخفاء هذه المعدة من السجل النشط. هل أنت متأكد؟')">
+                    <i class="fas fa-eye-slash"></i> إخفاء
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <p>المخزن فارغ — أضف معدات جديدة</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function filterItems() {
+    const q = document.getElementById('invSearch').value.toLowerCase();
+    document.querySelectorAll('.item-card').forEach(card => {
+        card.style.display = card.dataset.text.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>

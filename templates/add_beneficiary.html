@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>إضافة مستفيد | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .step-tabs{display:flex;gap:0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px}
+    .step-tab{flex:1;padding:14px;text-align:center;background:white;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;color:var(--c-slate2);transition:var(--trans);border-bottom:3px solid transparent}
+    .step-tab.active{background:var(--c-green3);color:var(--c-green);border-bottom-color:var(--c-green)}
+    .step-panel{display:none}.step-panel.active{display:block}
+    .child-card{background:linear-gradient(135deg,#f0fdf4,#f8fafc);border:2px solid #bbf7d0;border-radius:var(--radius);padding:22px;margin-bottom:14px;position:relative;animation:slin .3s ease}
+    @keyframes slin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    .gender-row{display:flex;gap:10px}
+    .gbtn{flex:1;padding:10px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;background:white;transition:var(--trans)}
+    .gbtn.m.sel{background:var(--c-blue3);border-color:var(--c-blue);color:var(--c-blue)}
+    .gbtn.f.sel{background:var(--c-pink3);border-color:var(--c-pink2);color:var(--c-pink)}
+    .rmv-btn{position:absolute;top:12px;left:12px;width:30px;height:30px;background:var(--c-rose3);color:var(--c-rose);border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+  </style>
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+
+  <div class="page-band" style="--band-a:#0f2340;--band-b:#0d4f3c">
+    <h1><i class="fas fa-user-plus"></i> إضافة مستفيد جديد</h1>
+    <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm"><i class="fas fa-home"></i> الرئيسية</a>
+  </div>
+
+  {% if request.args.get('success') %}
+  <div class="alert-success"><i class="fas fa-check-circle" style="font-size:20px"></i> تم تسجيل المستفيد وأطفاله بنجاح!</div>
+  {% endif %}
+
+  <!-- Progress Tabs -->
+  <div class="step-tabs">
+    <button class="step-tab active" onclick="showStep(1,this)"><i class="fas fa-user"></i> المعلومات الأساسية</button>
+    <button class="step-tab" onclick="showStep(2,this)"><i class="fas fa-heart"></i> الحالة الاجتماعية</button>
+    <button class="step-tab" onclick="showStep(3,this)"><i class="fas fa-child"></i> الأطفال</button>
+  </div>
+
+  <form method="POST" action="/add_beneficiary" id="mainForm">
+
+    <!-- STEP 1 -->
+    <div class="step-panel active" id="step1">
+      <div class="fcard">
+        <div class="fcard-title"><i class="fas fa-id-card"></i> المعلومات الأساسية</div>
+        <div class="fg2">
+          <div class="fi"><label>الاسم <span class="req">*</span></label><input type="text" name="name" required></div>
+          <div class="fi"><label>اللقب <span class="req">*</span></label><input type="text" name="surname" required></div>
+          <div class="fi"><label>رقم الهاتف</label><input type="text" name="phone" placeholder="0XXXXXXXXX"></div>
+          <div class="fi"><label>تاريخ الميلاد</label><input type="date" name="birth_date"></div>
+          <div class="fi"><label>مكان الميلاد</label><input type="text" name="birth_place"></div>
+          <div class="fi"><label>رقم بطاقة التعريف</label><input type="text" name="id_number"></div>
+          <div class="fi"><label>تاريخ إصدار البطاقة</label><input type="number" name="id_issue_date"></div>
+          <div class="fi"><label>رقم التسجيل</label><input type="number" name="registration_number"></div>
+          <div class="fi" style="grid-column:1/-1"><label>عنوان السكن</label><input type="text" name="address"></div>
+        </div>
+      </div>
+      <div style="text-align:left"><button type="button" class="btn btn-primary btn-lg" onclick="showStep(2,document.querySelectorAll('.step-tab')[1])"><i class="fas fa-arrow-left"></i> التالي</button></div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-panel" id="step2">
+      <div class="fcard">
+        <div class="fcard-title"><i class="fas fa-users"></i> الحالة الاجتماعية والوضعية</div>
+        <div class="fg2">
+          <div class="fi"><label>الفئة <span class="req">*</span></label>
+            <select name="category">
+              <option value="ارامل">أرامل</option>
+              <option value="مطلقات">مطلقات</option>
+              <option value="معوزين">معوزين</option>
+              <option value="ارملة و ايتام">أرملة وأيتام</option>
+              <option value="معاقين">معاقين</option>
+              <option value="مستفيدين غير مسجلين">مستفيدين غير مسجلين</option>
+            </select>
+          </div>
+          <div class="fi"><label>اسم الزوج</label><input type="text" name="spouse_name"></div>
+          <div class="fi"><label>لقب الزوج</label><input type="text" name="spouse_surname"></div>
+          <div class="fi"><label>الدخل الشهري (دج)</label><input type="number" name="monthly_income"></div>
+          <div class="fi"><label>المستوى حسب السُلّم <span class="req">*</span></label>
+            <select name="solame_tan9ite" id="solame" onchange="calcScore()" required>
+              <option value="">— اختر —</option>
+              <option value="15">15 أو أكثر</option>
+              <option value="14">14 – 13</option>
+              <option value="12">12 – 11</option>
+              <option value="10">10 أو أقل</option>
+            </select>
+          </div>
+          <div class="fi"><label>درجة التضرر (1–4) <span class="req">*</span></label><input type="number" name="damage_score" id="dscore" readonly required></div>
+          <div class="fi" style="grid-column:1/-1"><label>ملاحظات</label><textarea name="notes" rows="3" style="resize:vertical"></textarea></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <button type="button" class="btn btn-ghost btn-lg" onclick="showStep(1,document.querySelectorAll('.step-tab')[0])"><i class="fas fa-arrow-right"></i> السابق</button>
+        <button type="button" class="btn btn-primary btn-lg" onclick="showStep(3,document.querySelectorAll('.step-tab')[2])"><i class="fas fa-arrow-left"></i> التالي</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 - CHILDREN -->
+    <div class="step-panel" id="step3">
+      <div class="fcard">
+        <div class="fcard-title"><i class="fas fa-child"></i> الأطفال</div>
+        <div style="background:var(--c-green3);border:1px solid #bbf7d0;border-radius:var(--radius);padding:12px 18px;display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:700;color:var(--c-green)">
+          <i class="fas fa-users"></i> عدد الأطفال المضافين: <span id="cc">0</span>
+        </div>
+        <div id="children_container"></div>
+        <button type="button" class="btn btn-primary" style="margin-bottom:8px" onclick="addChild()"><i class="fas fa-plus-circle"></i> إضافة طفل</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button type="button" class="btn btn-ghost btn-lg" onclick="showStep(2,document.querySelectorAll('.step-tab')[1])"><i class="fas fa-arrow-right"></i> السابق</button>
+        <button type="submit" class="btn btn-primary btn-lg" style="padding:16px 40px"><i class="fas fa-save"></i> حفظ المستفيد</button>
+      </div>
+    </div>
+
+  </form>
+</div>
+<script>
+let cc=0;
+function showStep(n,tab){
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.step-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  tab.classList.add('active');
+}
+function calcScore(){
+  const v=parseInt(document.getElementById('solame').value);
+  document.getElementById('dscore').value=v>=15?1:v>=13?2:v>=11?3:4;
+}
+function addChild(){
+  cc++;
+  document.getElementById('cc').textContent=document.querySelectorAll('.child-card').length+1;
+  const c=document.createElement('div');
+  c.className='child-card';c.id='ch'+cc;
+  c.innerHTML=`<button type="button" class="rmv-btn" onclick="rmChild(${cc})"><i class="fas fa-times"></i></button>
+    <div style="font-size:15px;font-weight:800;color:var(--c-green);margin-bottom:14px"><i class="fas fa-child"></i> الطفل ${cc}</div>
+    <div class="fg">
+      <div class="fi"><label>الاسم</label><input type="text" name="child_name[]"></div>
+      <div class="fi"><label>اللقب</label><input type="text" name="child_surname[]"></div>
+      <div class="fi"><label>الجنس</label>
+        <div class="gender-row">
+          <button type="button" class="gbtn m" onclick="selG(this,'ذكر',${cc})"><i class="fas fa-mars"></i> ذكر</button>
+          <button type="button" class="gbtn f" onclick="selG(this,'أنثى',${cc})"><i class="fas fa-venus"></i> أنثى</button>
+        </div>
+        <input type="hidden" name="child_gender[]" id="gi${cc}">
+      </div>
+      <div class="fi"><label>تاريخ الميلاد</label><input type="date" name="child_birth_date[]"></div>
+      <div class="fi"><label>المرحلة الدراسية</label>
+        <select name="child_level[]">
+          <option value="">— اختر —</option>
+          <option>تحضيري</option><option>ابتدائي</option><option>متوسط</option>
+          <option>ثانوي</option><option>جامعي</option><option>غير متمدرس</option>
+        </select>
+      </div>
+      <div class="fi"><label>ملاحظات</label><input type="text" name="child_notes[]"></div>
+    </div>`;
+  document.getElementById('children_container').appendChild(c);
+}
+function selG(btn,g,idx){
+  const card=document.getElementById('ch'+idx);
+  card.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('gi'+idx).value=g;
+}
+function rmChild(idx){
+  const c=document.getElementById('ch'+idx);
+  if(c){c.style.opacity='0';c.style.transition='.2s';setTimeout(()=>{c.remove();document.getElementById('cc').textContent=document.querySelectorAll('.child-card').length;},200);}
+}
+</script>
+</body></html>

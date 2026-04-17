@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>البطاقة السنوية | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .pay-done{background:var(--c-green3);color:var(--c-green);border:none;width:36px;height:36px;border-radius:8px;cursor:pointer;font-weight:900;font-size:13px;transition:var(--trans)}
+    .pay-done:hover{background:#bbf7d0}
+    .pay-empty{background:#f8fafc;color:#cbd5e1;border:1px dashed #cbd5e1;width:36px;height:36px;border-radius:8px;cursor:pointer;transition:var(--trans)}
+    .pay-empty:hover{background:var(--c-green3);color:var(--c-green);border-color:var(--c-green)}
+    .pay-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+    .di{width:34px;padding:4px;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;text-align:center;font-family:'Cairo',sans-serif}
+  </style>
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#1e3a5f;--band-b:#2563eb">
+    <h1><i class="fas fa-id-card"></i> البطاقة السنوية للمحسنين المشتركين</h1>
+    <a href="{{ url_for('volunteers_main') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> عودة</a>
+  </div>
+
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-user-plus"></i> إضافة محسن جديد</div>
+    <form action="{{ url_for('add_member_card') }}" method="POST">
+      <div class="fg">
+        <div class="fi"><label>الاسم الكامل <span class="req">*</span></label><input type="text" name="full_name" required></div>
+        <div class="fi"><label>اسم الرائد</label><input type="text" name="leader_name"></div>
+        <div class="fi"><label>تاريخ الانخراط</label><input type="date" name="join_date" id="jd"></div>
+        <div class="fi"><label>المبلغ الشهري (دج) <span class="req">*</span></label><input type="number" name="amount" required></div>
+        <div class="fi" style="justify-content:flex-end">
+          <button type="submit" class="btn btn-blue btn-block btn-lg"><i class="fas fa-save"></i> حفظ</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="ms" onkeyup="filterTable('mb','ms')" placeholder="بحث باسم المحسن أو الرائد..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> جدول الدفعات الشهرية</h3><span class="badge badge-blue">{{ sponsors|length }} محسن</span></div>
+    <div class="tcard-ct">
+      <table class="mtable" style="min-width:1300px">
+        <thead>
+          <tr>
+            <th style="min-width:200px">المحسن</th>
+            <th>المبلغ</th>
+            {% for m in months %}<th style="min-width:52px;text-align:center">{{ m }}</th>{% endfor %}
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="mb">
+          {% for s in sponsors %}
+          <tr class="member-row">
+            <td>
+              <div class="person-cell">
+                <strong>{{ s.full_name }}</strong>
+                <small>الرائد: {{ s.leader_name or '—' }} | منذ: {{ s.join_date or '—' }}</small>
+              </div>
+            </td>
+            <td><span class="badge badge-blue">{{ s.amount }} دج</span></td>
+            {% for i in range(1,13) %}
+            <td style="padding:6px;text-align:center">
+              {% set pd=pay_dict.get(s.id,{}).get(i) %}
+              <form action="{{ url_for('toggle_member_payment') }}" method="POST">
+                <input type="hidden" name="sponsor_id" value="{{ s.id }}">
+                <input type="hidden" name="month_index" value="{{ i }}">
+                {% if pd %}
+                  <button type="submit" class="pay-done" title="دفع يوم {{ pd }}">{{ pd }}</button>
+                {% else %}
+                  <div class="pay-wrap">
+                    <input type="number" name="day" class="di" placeholder="يوم" min="1" max="31">
+                    <button type="submit" class="pay-empty"><i class="fas fa-plus" style="font-size:10px"></i></button>
+                  </div>
+                {% endif %}
+              </form>
+            </td>
+            {% endfor %}
+            <td><a href="{{ url_for('delete_member_sponsor',s_id=s.id) }}" class="btn btn-rose btn-icon" onclick="return confirm('حذف {{ s.full_name }}؟')"><i class="fas fa-trash"></i></a></td>
+          </tr>
+          {% else %}<tr><td colspan="15"><div class="empty-st"><i class="fas fa-id-card"></i><p>لا يوجد محسنون مشتركون</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('jd').value=new Date().toISOString().split('T')[0];
+function filterTable(id,inpId){
+  const q=document.getElementById(inpId).value.toLowerCase();
+  document.querySelectorAll('#'+id+' .member-row').forEach(r=>{
+    r.style.display=r.querySelector('.person-cell').innerText.toLowerCase().includes(q)?'':' none';
+  });
+}
+</script>
+</body></html>

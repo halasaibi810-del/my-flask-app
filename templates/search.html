@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>نتائج البحث | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+
+  <div class="page-band" style="--band-a:#1e3a5f;--band-b:#0f766e">
+    <h1><i class="fas fa-search"></i> نتائج البحث: "{{ query }}"</h1>
+    <div class="page-band-actions">
+      <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm"><i class="fas fa-home"></i> الرئيسية</a>
+    </div>
+  </div>
+
+  {% if results %}
+    {% for b in results %}
+    <div class="fcard" style="margin-bottom:20px;border-right:4px solid var(--c-green)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--c-slate3);flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--c-green),var(--c-green2));display:flex;align-items:center;justify-content:center;color:white;font-size:22px;font-weight:900">
+            {{ b.name[0] }}
+          </div>
+          <div>
+            <div style="font-size:20px;font-weight:900;color:var(--c-dark)">{{ b.name }} {{ b.surname }}</div>
+            <span class="badge badge-green">{{ b.category }}</span>
+          </div>
+        </div>
+        <a href="/search?query={{ b.name }}" class="btn btn-ghost btn-sm"><i class="fas fa-redo"></i> بحث مجدد</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        {% macro row(icon, lbl, val) %}
+        <div style="display:flex;align-items:flex-start;gap:8px;padding:10px;background:var(--c-slate3);border-radius:10px">
+          <i class="{{ icon }}" style="color:var(--c-green);margin-top:3px;flex-shrink:0"></i>
+          <div><div style="font-size:11px;color:var(--c-slate2);font-weight:700">{{ lbl }}</div><div style="font-size:14px;font-weight:600;color:var(--c-dark)">{{ val or '—' }}</div></div>
+        </div>
+        {% endmacro %}
+        {{ row('fas fa-phone', 'الهاتف', b.phone) }}
+        {{ row('fas fa-birthday-cake', 'تاريخ الميلاد', b.birth_date) }}
+        {{ row('fas fa-map-marker-alt', 'مكان الميلاد', b.birth_place) }}
+        {{ row('fas fa-id-card', 'رقم البطاقة', b.id_number) }}
+        {{ row('fas fa-calendar', 'تاريخ إصدار البطاقة', b.id_issue_date) }}
+        {{ row('fas fa-hashtag', 'رقم التسجيل', b.registration_number) }}
+        {{ row('fas fa-user', 'اسم الزوج', (b.spouse_name or '') ~ ' ' ~ (b.spouse_surname or '')) }}
+        {{ row('fas fa-home', 'العنوان', b.address) }}
+        {{ row('fas fa-money-bill', 'الدخل الشهري', (b.monthly_income|string) ~ ' دج' if b.monthly_income else '—') }}
+        {{ row('fas fa-star', 'سُلّم التنقيط', b.solame_tan9ite) }}
+        {{ row('fas fa-exclamation-triangle', 'درجة التضرر', b.damage_score) }}
+        {% if b.notes %}<div style="grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;padding:10px;background:#fffbeb;border-radius:10px;border:1px solid var(--c-amber3)"><i class="fas fa-sticky-note" style="color:var(--c-amber);margin-top:3px"></i><div><div style="font-size:11px;color:var(--c-amber);font-weight:700">ملاحظات</div><div style="font-size:14px">{{ b.notes }}</div></div></div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-st" style="margin-top:60px">
+      <i class="fas fa-search"></i>
+      <p style="font-size:18px;font-weight:700;color:var(--c-slate)">لا توجد نتائج لـ "{{ query }}"</p>
+      <p style="margin-top:8px">تأكد من صحة الاسم أو اللقب</p>
+    </div>
+  {% endif %}
+</div>
+</body></html>

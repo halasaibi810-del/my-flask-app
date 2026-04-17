@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>المحسنون المتكفلون | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#0d4f3c;--band-b:#16a34a">
+    <h1><i class="fas fa-handshake"></i> المحسنون المتكفلون بالعائلات</h1>
+    <a href="{{ url_for('volunteers_main') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> عودة</a>
+  </div>
+
+  <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+    <div style="background:white;border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)">
+      <span style="font-size:20px">💚</span><div><div style="font-size:22px;font-weight:900">{{ sponsors|selectattr('activity_level','equalto','نشط جداً')|list|length }}</div><div style="font-size:12px;color:var(--c-slate2)">نشط جداً</div></div>
+    </div>
+    <div style="background:white;border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)">
+      <span style="font-size:20px">💛</span><div><div style="font-size:22px;font-weight:900">{{ sponsors|selectattr('activity_level','equalto','نشاط قليل')|list|length }}</div><div style="font-size:12px;color:var(--c-slate2)">نشاط قليل</div></div>
+    </div>
+    <div style="background:white;border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)">
+      <span style="font-size:20px">❤️</span><div><div style="font-size:22px;font-weight:900">{{ sponsors|length }}</div><div style="font-size:12px;color:var(--c-slate2)">الإجمالي</div></div>
+    </div>
+  </div>
+
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-plus-circle"></i> إضافة محسن متكفل</div>
+    <form method="POST">
+      <div class="fg">
+        <div class="fi"><label>الاسم <span class="req">*</span></label><input type="text" name="full_name" required></div>
+        <div class="fi"><label>الهاتف <span class="req">*</span></label><input type="text" name="phone" required></div>
+        <div class="fi"><label>العنوان</label><input type="text" name="address"></div>
+        <div class="fi"><label>العائلة المتكفل بها</label><input type="text" name="family_sponsored"></div>
+        <div class="fi"><label>المبلغ (دج) <span class="req">*</span></label><input type="number" name="amount" required></div>
+        <div class="fi"><label>الحالة</label>
+          <select name="activity_level">
+            <option value="نشط جداً">نشط جداً</option>
+            <option value="نشاط قليل">نشاط قليل</option>
+            <option value="غير نشط">غير نشط</option>
+          </select>
+        </div>
+        <div class="fi" style="justify-content:flex-end">
+          <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fas fa-plus"></i> إضافة</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="ss" onkeyup="filterTable('sbody','ss')" placeholder="بحث..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> قائمة المحسنين</h3><span class="badge badge-green">{{ sponsors|length }}</span></div>
+    <div class="tcard-ct">
+      <table class="mtable">
+        <thead><tr><th>الاسم</th><th>الهاتف</th><th>العنوان</th><th>العائلة المتكفل بها</th><th>المبلغ</th><th>الحالة</th><th>تعديل</th></tr></thead>
+        <tbody id="sbody">
+          {% for s in sponsors %}
+          <tr>
+            <td><strong>{{ s.full_name }}</strong></td>
+            <td style="font-size:13px;direction:ltr;text-align:right">{{ s.phone or '—' }}</td>
+            <td style="font-size:13px">{{ s.address or '—' }}</td>
+            <td style="font-weight:700;color:var(--c-green)">{{ s.family_sponsored or '—' }}</td>
+            <td><span class="badge badge-green">{{ s.amount }} دج</span></td>
+            <td>
+              {% if s.activity_level == 'نشط جداً' %}<span class="badge badge-green"><span class="dot dot-green"></span>{{ s.activity_level }}</span>
+              {% elif s.activity_level == 'نشاط قليل' %}<span class="badge badge-amber"><span class="dot dot-amber"></span>{{ s.activity_level }}</span>
+              {% else %}<span class="badge badge-rose"><span class="dot dot-rose"></span>{{ s.activity_level }}</span>{% endif %}
+            </td>
+            <td><button type="button" class="btn btn-blue btn-icon" onclick="openEdit({{ s.id }},'{{ s.full_name }}','{{ s.phone }}','{{ s.address }}','{{ s.family_sponsored }}','{{ s.amount }}','{{ s.activity_level }}')"><i class="fas fa-edit"></i></button></td>
+          </tr>
+          {% else %}<tr><td colspan="7"><div class="empty-st"><i class="fas fa-handshake"></i><p>لا يوجد محسنون متكفلون</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fas fa-edit" style="color:var(--c-blue)"></i> تعديل بيانات المحسن</h3>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="editForm" method="POST">
+        <div class="fg2" style="margin-bottom:16px">
+          <div class="fi"><label>الاسم</label><input type="text" name="full_name" id="e_name" required></div>
+          <div class="fi"><label>الهاتف</label><input type="text" name="phone" id="e_phone"></div>
+          <div class="fi"><label>العنوان</label><input type="text" name="address" id="e_address"></div>
+          <div class="fi"><label>العائلة</label><input type="text" name="family_sponsored" id="e_family"></div>
+          <div class="fi"><label>المبلغ</label><input type="number" name="amount" id="e_amount"></div>
+          <div class="fi"><label>الحالة</label>
+            <select name="activity_level" id="e_status">
+              <option value="نشط جداً">نشط جداً</option>
+              <option value="نشاط قليل">نشاط قليل</option>
+              <option value="غير نشط">غير نشط</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-dark btn-block btn-lg"><i class="fas fa-save"></i> حفظ التغييرات</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':'none'});}
+function openEdit(id,n,p,a,f,am,st){
+  document.getElementById('e_name').value=n;
+  document.getElementById('e_phone').value=p;
+  document.getElementById('e_address').value=a;
+  document.getElementById('e_family').value=f;
+  document.getElementById('e_amount').value=am;
+  document.getElementById('e_status').value=st;
+  document.getElementById('editForm').action='/edit_sponsor/'+id;
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal(){document.getElementById('editModal').classList.remove('open');}
+document.getElementById('editModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body></html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الإحصائيات التفصيلية الشاملة - {{ year }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<style>
+    :root {
+        --primary-color: #1a73e8;
+        --dark-color: #1e293b;
+        --bg-body: #f8fafc;
+    }
+
+    body { 
+        font-family: 'Cairo', sans-serif; 
+        background-color: var(--bg-body); 
+        font-size: 1.1rem; /* تكبير الخط الأساسي */
+        color: #334155;
+    }
+
+    /* شريط التنقل العلوي */
+    .sticky-nav {
+        background: white;
+        padding: 15px 0;
+        border-bottom: 3px solid var(--dark-color);
+        margin-bottom: 30px;
+    }
+
+    .sticky-nav h4 {
+        font-weight: 900;
+        font-size: 1.8rem; /* عنوان كبير */
+        color: var(--dark-color);
+    }
+
+    /* تنسيق البطاقات */
+    .stat-card {
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        overflow: hidden;
+        margin-bottom: 30px;
+        transition: transform 0.2s;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-header {
+        font-weight: 700;
+        font-size: 1.3rem; /* تكبير عناوين الجداول */
+        padding: 15px;
+        border: none;
+    }
+
+    /* تنسيق الجداول */
+    .table {
+        margin-bottom: 0;
+        font-size: 1.15rem; /* تكبير خط محتوى الجداول */
+    }
+
+    .table thead th {
+        background-color: #f1f5f9;
+        color: #475569;
+        font-weight: 800;
+        padding: 15px;
+        border-bottom: 2px solid #cbd5e1;
+    }
+
+    .table tbody td {
+        vertical-align: middle;
+        padding: 12px;
+        border-color: #e2e8f0;
+    }
+
+    /* عمود الشهر */
+    .month-col {
+        font-weight: 900;
+        background-color: #f8fafc;
+        color: var(--primary-color);
+        width: 80px;
+        font-size: 1.25rem;
+    }
+
+    /* التسميات (Badges) */
+    .badge-detail {
+        font-size: 1.3rem;
+        
+        margin: 3px;
+        border-radius: 8px;
+        display: inline-block;
+        white-space: normal; /* السماح للنص بالنزول للسطر التالي إذا كان طويلاً */
+        max-width: 100%;
+    }
+
+    /* تنسيق المبالغ المالية */
+    .text-success.fw-bold {
+        font-size: 1.3rem;
+        letter-spacing: 0.5px;
+    }
+
+    /* إعدادات الطباعة */
+    @media print {
+        body { background-color: white; font-size: 10pt; }
+        .btn, .sticky-nav { display: none !important; }
+        .stat-card { border: 1px solid #000; box-shadow: none; break-inside: avoid; }
+        .card-header { background-color: #eee !important; color: black !important; border-bottom: 1px solid #000; }
+    }
+
+    /* مسافات إضافية بين الأعمدة */
+    .row { --bs-gutter-x: 1.5rem; }
+    
+    /* تنسيق المبالغ المالية */
+    .text-success.fw-bold {
+        font-size: 1.3rem;
+        letter-spacing: 0.5px;
+    }
+
+    /* إعدادات الطباعة */
+    @media print {
+        body { background-color: white; font-size: 10pt; }
+        .btn, .sticky-nav { display: none !important; }
+        .stat-card { border: 1px solid #000; box-shadow: none; break-inside: avoid; }
+        .card-header { background-color: #eee !important; color: black !important; border-bottom: 1px solid #000; }
+    }
+
+    /* مسافات إضافية بين الأعمدة */
+    .row { --bs-gutter-x: 1.5rem; }
+    /* NAV */
+    .top-nav{background:linear-gradient(135deg,#1e293b,#0f172a);padding:16px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+    .top-nav h1{color:white;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+    .top-nav h1 i{color:#facc15}
+    .nav-btns{display:flex;gap:10px}
+    .nav-btns a,.nav-btns button{display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:'Cairo',sans-serif;transition:.2s}
+    .btn-home{background:rgba(255,255,255,0.1);color:#cbd5e1}
+    .btn-home:hover{background:rgba(255,255,255,0.2);color:white}
+    .btn-export{background:#facc15;color:#1e293b}
+    .btn-export:hover{background:#fbbf24;transform:translateY(-2px)}
+
+    .main{padding:32px 40px;max-width:1600px;margin:auto}
+
+    /* ===== GLOBAL SUMMARY ===== */
+    .global-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-bottom:36px}
+    .gcard{background:white;border-radius:16px;padding:18px 16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.06);border-bottom:4px solid var(--c,#e2e8f0);transition:.3s;cursor:default}
+    .gcard:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,0.1)}
+    .gcard .ico{font-size:28px;margin-bottom:8px;display:block}
+    .gcard .num{font-size:34px;font-weight:900;color:var(--c,#1e293b);line-height:1}
+    .gcard .lbl{font-size:13px;color:#64748b;margin-top:4px;font-weight:600}
+</style>
+<body>
+    <div class="top-nav">
+    <h1><i class="fas fa-chart-bar"></i><span>الإحصائيات الشاملة — {{ year }}</span></h1>
+    <div class="nav-btns">
+        <a href="/" class="btn-home"><i class="fas fa-home"></i> الرئيسية</a>
+        <button class="btn-export" onclick="exportExcel()"><i class="fas fa-file-excel"></i> تصدير Excel</button>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- ===== ملخص عام ===== -->
+    <div class="sec-title"><i class="fas fa-tachometer-alt"></i><h2>الملخص العام</h2></div>
+    <div class="global-grid">
+        <div class="gcard" style="--c:#2563eb"><span class="ico">👨‍👩‍👧‍👦</span><div class="num">{{ total_beneficiaries }}</div><div class="lbl">إجمالي المستفيدين</div></div>
+        <div class="gcard" style="--c:#16a34a"><span class="ico">🧒</span><div class="num">{{ total_children_all }}</div><div class="lbl">إجمالي الأطفال</div></div>
+        <div class="gcard" style="--c:#f59e0b"><span class="ico">🛒</span><div class="num">{{ total_food }}</div><div class="lbl">مساعدات غذائية {{ year }}</div></div>
+        <div class="gcard" style="--c:#10b981"><span class="ico">💰</span><div class="num">{{ "%.0f"|format(total_financial) }}<small style="font-size:14px;font-weight:600"> دج</small></div><div class="lbl">مساعدات مالية {{ year }}</div></div>
+        <div class="gcard" style="--c:#8b5cf6"><span class="ico">👗</span><div class="num">{{ total_clothes }}</div><div class="lbl">ملابس موزّعة {{ year }}</div></div>
+        <div class="gcard" style="--c:#ec4899"><span class="ico">🌙</span><div class="num">{{ total_seasonal }}</div><div class="lbl">مساعدات موسمية {{ year }}</div></div>
+        <div class="gcard" style="--c:#f43f5e"><span class="ico">💍</span><div class="num">{{ total_brides }}</div><div class="lbl">تجهيز عرائس {{ year }}</div></div>
+        <div class="gcard" style="--c:#06b6d4"><span class="ico">🏥</span><div class="num">{{ total_loans_all }}</div><div class="lbl">إعارات طبية (كل)</div></div>
+        <div class="gcard" style="--c:#f97316"><span class="ico">📋</span><div class="num">{{ total_other }}</div><div class="lbl">مساعدات أخرى {{ year }}</div></div>
+        <div class="gcard" style="--c:#0284c7"><span class="ico">💵</span><div class="num">{{ "%.0f"|format(total_donations) }}<small style="font-size:14px;font-weight:600"> دج</small></div><div class="lbl">إجمالي التبرعات</div></div>
+        <div class="gcard" style="--c:#7c3aed"><span class="ico">🤝</span><div class="num">{{ total_volunteers }}</div><div class="lbl">متطوعون</div></div>
+        <div class="gcard" style="--c:#0f766e"><span class="ico">❤️</span><div class="num">{{ total_sponsors }}</div><div class="lbl">محسنون متكفلون</div></div>
+    </div>
+
+<div class="sticky-nav sticky-top shadow-sm">
+   
+        <div>
+            
+            <button onclick="generateProfessionalExcel()" class="btn btn-success btn-sm">
+    <i class="fas fa-file-excel me-1"></i> استخراج ملف Excel الشامل
+</button>
+        </div>
+    </div>
+</div>
+<div class="row mb-5">
+    <div class="col-md-12">
+        <div class="card stat-card shadow">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-chart-line me-2"></i> مخطط المساعدات المالية الشهرية (دج)
+            </div>
+            <div class="card-body">
+                <div style="height: 400px;">
+                    <canvas id="moneyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="card stat-card">
+                <div class="card-header bg-dark text-white">📦 إحصائيات الأثاث (النوع والحالة)</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover table-bordered text-center">
+                        <thead><tr><th>الشهر</th><th>التفاصيل (العدد)</th></tr></thead>
+                        <tbody>
+                            {% for m in range(1, 13) %}
+                            <tr><td class="month-col">{{ m }}</td><td>
+                                {% for item in stats[m].furniture %}
+                                    <span class="badge bg-secondary badge-detail">{{ item }}</span>
+                                {% else %}<small class="text-muted">-</small>{% endfor %}
+                            </td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card stat-card">
+                <div class="card-header bg-danger text-white">🏥 المساعدات الطبية (المعدات)</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover table-bordered text-center">
+                        <thead><tr><th>الشهر</th><th>الأجهزة المعارة</th></tr></thead>
+                        <tbody>
+                            {% for m in range(1, 13) %}
+                            <tr><td class="month-col">{{ m }}</td><td>
+                                {% for item in stats[m].medical %}
+                                    <span class="badge bg-danger badge-detail">{{ item }}</span>
+                                {% else %}<small class="text-muted">-</small>{% endfor %}
+                            </td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card stat-card">
+                <div class="card-header bg-info text-dark">👕 سجل الملابس</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover table-bordered text-center">
+                        <thead><tr><th>الشهر</th><th>النوع والكمية</th></tr></thead>
+                        <tbody>
+                            {% for m in range(1, 13) %}
+                            <tr><td class="month-col">{{ m }}</td><td>
+                                {% for item in stats[m].clothes %}
+                                    <span class="badge bg-info text-dark badge-detail">{{ item }}</span>
+                                {% else %}<small class="text-muted">-</small>{% endfor %}
+                            </td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card stat-card">
+                <div class="card-header bg-warning text-dark">🌙 المساعدات الموسمية</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover table-bordered text-center">
+                        <thead><tr><th>الشهر</th><th>نوع الإعانة</th></tr></thead>
+                        <tbody>
+                            {% for m in range(1, 13) %}
+                            <tr><td class="month-col">{{ m }}</td><td>
+                                {% for item in stats[m].seasonal %}
+                                    <span class="badge bg-warning text-dark badge-detail">{{ item }}</span>
+                                {% else %}<small class="text-muted">-</small>{% endfor %}
+                            </td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+<div class="col-md-6">
+    <div class="card stat-card">
+        <div class="card-header bg-secondary text-white">✨ المساعدات الأخرى</div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-bordered text-center">
+                <thead>
+                    <tr>
+                        <th>الشهر</th>
+                        <th>نوع المساعدة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in range(1, 13) %}
+<tr>
+    <td class="month-col">{{ m }}</td>
+    <td>
+        {% if stats[m].other_aid %}
+            {% for item in stats[m].other_aid %}
+                <span class="badge bg-info text-dark badge-detail">{{ item }}</span>
+            {% endfor %}
+        {% else %}
+            <small class="text-muted">- لا توجد بيانات مسجلة -</small>
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+       <div class="col-md-6">
+    <div class="card stat-card">
+        <div class="card-header bg-success text-white">
+            💰 إحصائيات المساعدات المالية
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-bordered text-center">
+                <thead>
+                    <tr>
+                        <th>الشهر</th>
+                        <th>المبلغ الإجمالي (دج)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in range(1, 13) %}
+                    <tr>
+                        <td class="month-col">{{ m }}</td>
+                        <td class="text-success fw-bold">
+                            {% if stats[m].financial > 0 %}
+                                {{ "{:,.0f}".format(stats[m].financial) }} دج
+                            {% else %}
+                                <small class="text-muted">0</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td class="fw-bold">المجموع</td>
+                        <td class="fw-bold text-dark">
+                            {% set total_fin = stats.values() | map(attribute='financial') | sum %}
+                            {{ "{:,.0f}".format(total_fin) }} دج
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+      <div class="col-md-6">
+    <div class="card stat-card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <i class="fas fa-apple-alt me-2"></i> 🍎 إحصائيات السلل الغذائية
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-bordered text-center mb-0">
+                <thead>
+                    <tr class="table-light">
+                        <th>الشهر</th>
+                        <th>عدد السلال الموزعة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in range(1, 13) %}
+                    <tr>
+                        <td class="month-col">{{ m }}</td>
+                        <td class="fw-bold text-success" style="font-size: 1.5rem;">
+                            {% if stats[m].food > 0 %}
+                                {{ stats[m].food }} <span style="font-size: 0.9rem;">سلة</span>
+                            {% else %}
+                                <small class="text-muted">0</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-dark">
+                    <tr>
+                        <td class="fw-bold" style="font-size: 1.4rem !important;">المجموع السنوي</td>
+                        <td class="fw-bold text-warning" style="font-size: 1rem !important;">
+                            {% set total_food = stats.values() | map(attribute='food') | sum %}
+                            {{ total_food }} <span style="font-size: 1.1rem;">سلة غذائية</span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="col-md-6">
+        <div class="card stat-card shadow-sm">
+            <div class="card-header bg-rose text-white" style="background-color: #e91e63;">
+                <i class="fas fa-heart me-2"></i> سجل تجهيز العرائس
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover table-bordered text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>الشهر</th>
+                            <th>عدد العرائس المجهزات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in range(1, 13) %}
+                        <tr>
+                            <td class="month-col">{{ m }}</td>
+                            <td>
+                                {% if stats[m].brides > 0 %}
+                                    <span class="fw-bold" style="color: #e91e63; font-size: 1.3rem;">
+                                        {{ stats[m].brides }} عرائس
+                                    </span>
+                                {% else %}
+                                    <small class="text-muted">0</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light fw-bold">
+                        <tr>
+                            <td>المجموع السنوي</td>
+                            <td style="color: #e91e63;">
+                                {% set total_brides = stats.values() | map(attribute='brides') | sum %}
+                                {{ total_brides }} عروس
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="card stat-card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-rocket me-2"></i> المشاريع المنتجة ودعم العائلات</span>
+            <span class="badge bg-light text-primary">سنة {{ year }}</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-bordered text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 80px;">الشهر</th>
+                        <th>تفاصيل الأنشطة والمشاريع</th>
+                        <th style="width: 150px;">عائلات مستفيدة</th>
+                        <th style="width: 200px;">إجمالي الميزانية</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in range(1, 13) %}
+                    <tr>
+                        <td class="month-col">{{ m }}</td>
+                        <td class="text-end">
+                            {% for detail in stats[m].project_details %}
+                                <div class="badge-detail">
+                                    <i class="fas fa-check-circle text-primary me-2"></i> {{ detail }}
+                                </div>
+                            {% else %}
+                                <span class="text-muted small">لا توجد سجلات لهذا الشهر</span>
+                            {% endfor %}
+                        </td>
+                        <td class="fw-bold">
+                            {% if stats[m].projects_count > 0 %}
+                                <span class="text-primary h4">{{ stats[m].projects_count }}</span>
+                                <div class="small text-muted">عائلة</div>
+                            {% else %}
+                                <span class="text-muted">0</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-success fw-bold h5">
+                            {{ "{:,.2f}".format(stats[m].projects_budget) }} <small>دج</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+function generateProfessionalExcel() {
+    // 1. تعريف البنود (ستصبح الآن هي الصفوف)
+    const items = [
+        "المشاريع الدائمة", "الإعانات المالية", "السلل الغذائية", "خضر وفواكه", 
+        "لحم خروف/بقر", "دجاج", "ديك رومي", "سمك", "عقيقة", "نذر", "حليب أطفال",
+        "ألبسة جديدة", "ألبسة مستعملة", "عائلات مستفيدة (ملابس)", "أحذية جديدة", "أحذية مستعملة",
+        "أفرشة/أغطية جديدة", "أفرشة مستعملة", "مطالت جديدة", "مطالت مستعملة", "مدافئ", "حقائب",
+        "أثاث جديد", "أثاث مستعمل", "أجهزة كهرومنزلية", "أواني", "زيارات ميدانية", "زيارة المرضى",
+        "زيارة المستشفى", "مجموع المساعدات الطبية", "توجيه ودعم", "موعد طبيب", "أدوية", "تحاليل",
+        "SCANNER", "أشعة IRM", "أشعة أخرى", "عملية جراحية", "كراسي متحركة", "كرسي مرحاض",
+        "فراش صحي", "السرير الصحي", "عكازات", "نظارات طبية", "ضمادات خاصة", "حفاظات بالغين",
+        "حفاظات صغار", "مستفيد حليب أطفال", "جهاز التنفس", "سماعات أذن", "حذاء طبي", "عجائن غلوتين",
+        "أجهزة أخرى", "برنامج مواساة", "تجهيز عروس", "إعانة عرس", "إعانة زواج", "استئجار بيت",
+        "فواتير كهرباء/ماء", "مشروع أسرة منتجة", "إيجاد عمل", "ترميم بيوت", "مواد بناء", 
+        "تأثيث وتجهيز", "رحلات وخرجات", "تنشيط وحفلات", "دروس تدعيمية", "حقائب مدرسية",
+        "أدوات مدرسية", "دورات تدريبية", "حملات إعلامية", "دعم وتوجيه", "فرصة تكوين",
+        "المشاريع الموسمية", "سلة رمضان", "كسوة العيد", "حلويات العيد", "أضاحي العيد",
+        "توزيع لحوم", "مشروع الحقيبة", "كتب مدرسية", "مآزر", "متفرقات"
+    ];
+
+    const statsData = {{ stats | tojson }};
+    
+    // 2. بناء الهيدر (الصف الأول يحتوي على الأشهر)
+    let headerRow = ["البيان / الشهر", "جانفي (1)", "فيفري (2)", "مارس (3)", "أفريل (4)", "ماي (5)", "جوان (6)", "جويلية (7)", "أوت (8)", "سبتمبر (9)", "أكتوبر (10)", "نوفمبر (11)", "ديسمبر (12)", "المجموع السنوي"];
+    
+    let excelRows = [headerRow];
+
+    // 3. بناء الصفوف (كل بند هو صف يحتوي على بيانات 12 شهر)
+    items.forEach((item, index) => {
+        let row = [item]; // بداية الصف باسم البند
+        let yearlyTotal = 0;
+
+        for (let m = 1; m <= 12; m++) {
+            let val = 0;
+            let monthData = statsData[m] || {};
+
+            // ربط البيانات بناءً على الفهرس (Index) أو الاسم
+            // ملاحظة: هنا يجب التأكد من مطابقة الـ Index مع البيانات في الـ stats
+            if (index === 0) val = monthData.projects_count || 0;
+            else if (index === 1) val = monthData.financial || 0;
+            else if (index === 2) val = monthData.food || 0;
+            else if (index === 55) val = monthData.brides || 0;
+            else if (index === 60) val = monthData.projects_budget || 0;
+            else val = 0; // الباقي نضع فيه 0 حالياً حتى تربط متغيراتك
+
+            row.push(val);
+            yearlyTotal += (typeof val === 'number' ? val : 0);
+        }
+        
+        row.push(yearlyTotal); // إضافة خانة المجموع السنوي في آخر الصف
+        excelRows.push(row);
+    });
+
+    // 4. تحويل البيانات لورقة إكسل
+    const worksheet = XLSX.utils.aoa_to_sheet(excelRows);
+    const workbook = XLSX.utils.book_new();
+    
+    // تحسين شكل الخلايا (اختياري)
+    worksheet['!cols'] = [{ wch: 30 }, ...Array(13).fill({ wch: 12 })]; // تكبير عرض العمود الأول
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "تقرير شامل عمودي");
+
+    // 5. التحميل
+    XLSX.writeFile(workbook, "السجل_الإحصائي_السنوي_{{ year }}.xlsx");
+}
+document.addEventListener('DOMContentLoaded', function() {
+    // تجهيز البيانات من الـ Flask
+    const monthlyMoney = [
+        {% for m in range(1, 13) %}
+            {{ stats[m].financial or 0 }},
+        {% endfor %}
+    ];
+
+    const ctx = document.getElementById('moneyChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'line', // نوع المخطط (خطي)
+        data: {
+            labels: ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+            datasets: [{
+                label: 'إجمالي المساعدات المالية (دج)',
+                data: monthlyMoney,
+                borderColor: '#10b981', // لون الخط أخضر
+                backgroundColor: 'rgba(16, 185, 129, 0.1)', // لون التعبئة تحت الخط
+                borderWidth: 4,
+                tension: 0.4, // لجعل الخط منحني وانسيابي
+                fill: true,
+                pointRadius: 6,
+                pointBackgroundColor: '#10b981'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        font: { family: 'Cairo', size: 14, weight: 'bold' }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        font: { family: 'Cairo' },
+                        callback: function(value) {
+                            return value.toLocaleString() + ' دج';
+                        }
+                    }
+                },
+                x: {
+                    ticks: { font: { family: 'Cairo', weight: 'bold' } }
+                }
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>المتطوعون والمحسنون | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#0f2340;--band-b:#1e3a5f">
+    <h1><i class="fas fa-hands-helping"></i> لوحة المتطوعين والمحسنين</h1>
+    <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm"><i class="fas fa-home"></i> الرئيسية</a>
+  </div>
+
+  <div class="cards-4" style="margin-bottom:32px">
+    <div class="scard" style="--sc-c:var(--c-green);--sc-bg:var(--c-green3)">
+      <div class="scard-ico"><i class="fas fa-handshake"></i></div>
+      <div><div class="scard-val" id="sc0">{{ stats.s_count }}</div><div class="scard-lbl">محسن متكفل</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-amber);--sc-bg:var(--c-amber3)">
+      <div class="scard-ico"><i class="fas fa-heart"></i></div>
+      <div><div class="scard-val" id="sc1">{{ stats.b_count }}</div><div class="scard-lbl">محسن عام</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-rose);--sc-bg:var(--c-rose3)">
+      <div class="scard-ico"><i class="fas fa-user-shield"></i></div>
+      <div><div class="scard-val" id="sc2">{{ stats.v_count }}</div><div class="scard-lbl">متطوع</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-blue);--sc-bg:var(--c-blue3)">
+      <div class="scard-ico"><i class="fas fa-id-card"></i></div>
+      <div><div class="scard-val">—</div><div class="scard-lbl">محسن مشترك</div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px">
+    <a href="{{ url_for('sponsors') }}" style="background:linear-gradient(135deg,#0d4f3c,#16a34a);border-radius:20px;padding:36px 28px;text-decoration:none;color:white;text-align:center;transition:var(--trans);box-shadow:var(--shadow-md);display:block" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform=''">
+      <i class="fas fa-handshake" style="font-size:44px;display:block;margin-bottom:14px;opacity:.9"></i>
+      <div style="font-size:20px;font-weight:900">المحسنون المتكفلون</div>
+      <div style="font-size:13px;opacity:.75;margin-top:6px">إدارة المتكفلين بالعائلات</div>
+    </a>
+    <a href="{{ url_for('benefactors') }}" style="background:linear-gradient(135deg,#92400e,#f59e0b);border-radius:20px;padding:36px 28px;text-decoration:none;color:white;text-align:center;transition:var(--trans);box-shadow:var(--shadow-md);display:block" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform=''">
+      <i class="fas fa-donate" style="font-size:44px;display:block;margin-bottom:14px;opacity:.9"></i>
+      <div style="font-size:20px;font-weight:900">المحسنون العامون</div>
+      <div style="font-size:13px;opacity:.75;margin-top:6px">تسجيل التبرعات العامة</div>
+    </a>
+    <a href="{{ url_for('volunteers_list') }}" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:20px;padding:36px 28px;text-decoration:none;color:white;text-align:center;transition:var(--trans);box-shadow:var(--shadow-md);display:block" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform=''">
+      <i class="fas fa-users-cog" style="font-size:44px;display:block;margin-bottom:14px;opacity:.9"></i>
+      <div style="font-size:20px;font-weight:900">فريق المتطوعين</div>
+      <div style="font-size:13px;opacity:.75;margin-top:6px">إدارة المتطوعين ومهامهم</div>
+    </a>
+    <a href="{{ url_for('add_member_card') }}" style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:20px;padding:36px 28px;text-decoration:none;color:white;text-align:center;transition:var(--trans);box-shadow:var(--shadow-md);display:block" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform=''">
+      <i class="fas fa-id-card" style="font-size:44px;display:block;margin-bottom:14px;opacity:.9"></i>
+      <div style="font-size:20px;font-weight:900">البطاقة السنوية</div>
+      <div style="font-size:13px;opacity:.75;margin-top:6px">إدارة دفعات المحسنين المشتركين</div>
+    </a>
+  </div>
+</div>
+</body></html>

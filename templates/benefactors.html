@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>المحسنون العامون | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#78350f;--band-b:#d97706">
+    <h1><i class="fas fa-donate"></i> المحسنون العامون وسجل التبرعات</h1>
+    <a href="{{ url_for('volunteers_main') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> عودة</a>
+  </div>
+
+  <div class="cards-4" style="margin-bottom:24px">
+    <div class="scard" style="--sc-c:var(--c-amber);--sc-bg:var(--c-amber3)">
+      <div class="scard-ico"><i class="fas fa-users"></i></div>
+      <div><div class="scard-val">{{ benefactors|length }}</div><div class="scard-lbl">إجمالي المحسنين</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-green);--sc-bg:var(--c-green3)">
+      <div class="scard-ico"><i class="fas fa-coins"></i></div>
+      <div><div class="scard-val" id="grand-total">0</div><div class="scard-lbl">إجمالي التبرعات (دج)</div></div>
+    </div>
+  </div>
+
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-user-plus"></i> إضافة محسن جديد</div>
+    <form method="POST">
+      <div class="fg">
+        <div class="fi"><label>الاسم الكامل <span class="req">*</span></label><input type="text" name="full_name" required></div>
+        <div class="fi"><label>الهاتف</label><input type="text" name="phone"></div>
+        <div class="fi"><label>العنوان</label><input type="text" name="address"></div>
+        <div class="fi"><label>الحالة</label>
+          <select name="activity_level">
+            <option value="active">نشط</option>
+            <option value="inactive">غير نشط</option>
+          </select>
+        </div>
+        <div class="fi" style="justify-content:flex-end">
+          <button type="submit" class="btn btn-amber btn-block btn-lg"><i class="fas fa-plus"></i> إضافة المحسن</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="bs" onkeyup="filterTable('bbody','bs')" placeholder="بحث باسم المحسن..."></div>
+
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> قائمة المحسنين</h3></div>
+    <div class="tcard-ct">
+      <table class="mtable">
+        <thead><tr><th>المحسن</th><th>الهاتف</th><th>آخر تبرع</th><th>إجمالي التبرعات</th><th>الحالة</th><th>إضافة مبلغ</th><th>حذف</th></tr></thead>
+        <tbody id="bbody">
+          {% for b in benefactors %}
+          <tr>
+            <td><div class="person-cell"><strong>{{ b.full_name }}</strong></div></td>
+            <td style="font-size:13px;direction:ltr;text-align:right">{{ b.phone or '—' }}</td>
+            <td style="font-size:13px;color:var(--c-slate2)">{{ b.last_donation_date or '—' }}</td>
+            <td><span class="badge badge-amber donor-total" data-v="{{ b.total_donated or 0 }}">{{ b.total_donated or 0 }} دج</span></td>
+            <td>{% if b.activity_level == 'active' %}<span class="badge badge-green">نشط</span>{% else %}<span class="badge badge-rose">غير نشط</span>{% endif %}</td>
+            <td>
+              <form action="{{ url_for('add_donation_action', b_id=b.id) }}" method="POST" style="display:flex;gap:6px;align-items:center">
+                <input type="number" name="amount" placeholder="المبلغ" style="width:90px;padding:6px 10px;border:2px solid var(--c-amber3);border-radius:8px;font-size:13px" required>
+                <button type="submit" class="btn btn-amber btn-sm"><i class="fas fa-save"></i></button>
+              </form>
+            </td>
+            <td><a href="{{ url_for('delete_benefactor', b_id=b.id) }}" class="btn btn-rose btn-icon" onclick="return confirm('حذف {{ b.full_name }} نهائياً؟')"><i class="fas fa-trash"></i></a></td>
+          </tr>
+          {% else %}<tr><td colspan="7"><div class="empty-st"><i class="fas fa-heart"></i><p>لا يوجد محسنون</p></div></td></tr>{% endfor %}
+        </tbody>
+        <tfoot><tr class="tfoot-total"><td colspan="3" style="font-weight:700">المجموع الكلي:</td><td id="ft-total" colspan="4">0 دج</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':'none'});}
+document.addEventListener('DOMContentLoaded',()=>{
+  let t=0;
+  document.querySelectorAll('.donor-total').forEach(e=>{t+=parseFloat(e.dataset.v)||0});
+  const fmt=v=>v.toLocaleString('fr-FR')+' دج';
+  document.getElementById('grand-total').textContent=fmt(t);
+  document.getElementById('ft-total').textContent=fmt(t);
+});
+</script>
+</body></html>

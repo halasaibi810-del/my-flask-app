@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>المساعدات الموسمية | الجمعية</title>
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+{% include '_sidebar.html' %}
+<div class="main-area">
+  <div class="page-band" style="--band-a:#312e81;--band-b:#4f46e5">
+    <h1><i class="fas fa-moon"></i> المساعدات الموسمية — {{ now_year }}</h1>
+    <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm"><i class="fas fa-home"></i> الرئيسية</a>
+  </div>
+
+  <div class="cards-4" style="margin-bottom:20px">
+    <div class="scard" style="--sc-c:var(--c-amber);--sc-bg:var(--c-amber3)">
+      <div class="scard-ico"><i class="fas fa-moon"></i></div>
+      <div><div class="scard-val">{{ stats.ramadan }}</div><div class="scard-lbl">قفة رمضان</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-green);--sc-bg:var(--c-green3)">
+      <div class="scard-ico"><i class="fas fa-star-and-crescent"></i></div>
+      <div><div class="scard-val">{{ stats.eids }}</div><div class="scard-lbl">عيد الفطر والأضحى</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-blue);--sc-bg:var(--c-blue3)">
+      <div class="scard-ico"><i class="fas fa-school"></i></div>
+      <div><div class="scard-val">{{ stats.school }}</div><div class="scard-lbl">دخول مدرسي</div></div>
+    </div>
+    <div class="scard" style="--sc-c:var(--c-pink);--sc-bg:var(--c-pink3)">
+      <div class="scard-ico"><i class="fas fa-ring"></i></div>
+      <div><div class="scard-val">{{ stats.bride }}</div><div class="scard-lbl">تجهيز عرائس</div></div>
+    </div>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="fcard">
+    <div class="fcard-title"><i class="fas fa-plus-circle"></i> تسجيل مساعدة موسمية جديدة</div>
+    <form method="POST">
+      <div class="fg">
+        <div class="fi"><label>المستفيد <span class="req">*</span></label>
+          <select name="beneficiary_id" required>
+            <option value="">— اختر —</option>
+            {% for b in beneficiaries %}<option value="{{ b.id }}">{{ b.name }} {{ b.surname }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fi"><label>نوع المساعدة <span class="req">*</span></label>
+          <select name="aid_type" required>
+            {% for at in aid_types %}<option>{{ at }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fi"><label>التفاصيل</label><input type="text" name="details" placeholder="تفاصيل إضافية"></div>
+      </div>
+      <button type="submit" class="btn btn-blue btn-lg" style="background:linear-gradient(135deg,#312e81,#4f46e5);margin-top:12px"><i class="fas fa-save"></i> تسجيل</button>
+    </form>
+  </div>
+
+  <!-- FILTERS -->
+  <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
+    <div class="search-bar" style="flex:1;min-width:220px;margin-bottom:0">
+      <i class="fas fa-search"></i>
+      <input type="text" id="sas" onkeyup="filterTable('sab','sas')" placeholder="بحث...">
+    </div>
+    <div style="display:flex;gap:8px">
+      {% for cat in categories %}
+      <a href="?category={{ cat }}" class="btn {% if selected_category == cat %}btn-blue{% else %}btn-ghost{% endif %} btn-sm">{{ cat }}</a>
+      {% endfor %}
+      <a href="?category=الكل" class="btn {% if selected_category == 'الكل' %}btn-dark{% else %}btn-ghost{% endif %} btn-sm">الكل</a>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="tcard">
+    <div class="tcard-header"><h3><i class="fas fa-table"></i> قائمة المستفيدين — {{ now_year }}</h3><span class="badge badge-blue">{{ beneficiaries|length }}</span></div>
+    <div class="tcard-ct">
+      <table class="mtable" style="min-width:800px">
+        <thead>
+          <tr>
+            <th style="min-width:160px">المستفيد</th>
+            {% for at in aid_types %}<th style="text-align:center">{{ at }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody id="sab">
+          {% for b in beneficiaries %}
+          <tr data-row>
+            <td><strong>{{ b.name }} {{ b.surname }}</strong><div style="font-size:16px;color:var(--c-slate2)">{{ b.category }}</div></td>
+            {% for at in aid_types %}
+            {% set key = b.id|string + '-' + at %}
+            <td style="text-align:center;padding:6px">
+              {% if aid_dict.get(key) %}
+                <div style="background:var(--c-blue3);border-radius:8px;padding:6px;font-size:11px">
+                  <div style="font-weight:700;color:var(--c-blue)">✓</div>
+                  <div style="font-size:19px">{{ aid_dict[key].info or '' }}</div>
+                  <a href="{{ url_for('delete_seasonal_aid', aid_id=aid_dict[key].id) }}" style="color:var(--c-rose2);font-size:15px" onclick="return confirm('حذف؟')">✕ حذف</a>
+                </div>
+              {% else %}
+                <span style="color:#e2e8f0">—</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% else %}<tr><td colspan="6"><div class="empty-st"><i class="fas fa-moon"></i><p>لا يوجد مستفيدون</p></div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function filterTable(id,inpId){const q=document.getElementById(inpId).value.toLowerCase();document.querySelectorAll('#'+id+' tr[data-row]').forEach(r=>{r.style.display=r.innerText.toLowerCase().includes(q)?'':' none'});}
+</script>
+</body></html>
